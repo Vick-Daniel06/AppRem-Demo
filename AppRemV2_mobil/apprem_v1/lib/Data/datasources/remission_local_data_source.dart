@@ -1,78 +1,142 @@
 import 'package:apprem_v1/Data/database/app_database.dart' as db;
-import 'package:apprem_v1/Data/models/remission_model.dart';
-import 'package:apprem_v1/Data/models/detail_line_model.dart';
+import 'package:apprem_v1/Data/datasources/detail_line_data_source.dart';
+import 'package:apprem_v1/Data/mappers/remission_mapper.dart';
+import 'package:apprem_v1/Data/mappers/detail_line_mapper.dart';
 import 'package:drift/drift.dart';
 
-class RemissionLocalDataSource {
+//record to return a shipment note paired with its line items
+typedef RemissionWithDetailsRow =({
+  db.Remission remission,
+  List<db.DetailLine>details,
+});
+//batch operations PULL
+typedef RemissionWithDetailsCompanion =({
+  db.RemissionsCompanion remission,
+  List<db.DetailLinesCompanion> details
+});
+
+abstract class RemissionLocalDataSource {
+  //local oprations
+  Future<void>saveOrUpdateRemission(db.RemissionsCompanion remission, List<db.DetailLinesCompanion> details);
+  Future<List<RemissionWithDetailsRow>> getPaginatedHistory({required int limit, required int offset});
+  Future<RemissionWithDetailsRow?> getRemissionById(String id);
+  Future<int>getTheNextFolio();
+  //Sync operations(push, pull)
+  Future<List<RemissionWithDetailsRow>>getPendingSyncItems({int? limit});
+  Future<void>markAsSynchronized(List<String> remissionIds);
+  Future<void>saveBatchFromServer(List<RemissionWithDetailsCompanion> lote);
+}
+
+class RemissionLocalDataSourceImpl implements RemissionLocalDataSource{
   final db.AppDatabase _database;
+  final DetailLineDataSource _detailLineDataSource;
 
-  RemissionLocalDataSource(this._database);
-/// QUERY: Trae todo el historial de remisiones con sus líneas de detalle cargadas
-Future<List<RemissionModel>> obtenerHistorialRemisiones({required int limit, required int offset}) async {
-    // Trae todas las cabeceras ordenadas por fecha (la más reciente primero)
-    /*final headerQuery = _database.select(_database.remissions)
-      ..orderBy([(t) => OrderingTerm(expression: t.fechaCreacion, mode: OrderingMode.desc)]);*/
-    
-    final query = (_database.select(_database.remissions)
-    ..orderBy([(t)=> OrderingTerm.desc( t.fechaCreacion)]))
-    ..limit(limit, offset: offset);
+  RemissionLocalDataSourceImpl(this._database, this._detailLineDataSource);
 
-    final rawHeader = await query.get();
+  //transaction UPSERT
+  @override
+  Future<void> saveOrUpdateRemission(db.RemissionsCompanion remission, List<db.DetailLinesCompanion> details) async{
+    await _database.transaction(() async{
+      await _database
+      .into(_database.remissions)
+      .insertOnConflictUpdate(remission);
 
-    final List<RemissionModel> history = [];
+      await _detailLineDataSource.synceLinesOfRemission(remission.id.value, details);
+    });
+  }
+  //Historial pagionated
+  @override
+  Future<List<RemissionWithDetailsRow>> getPaginatedHistory({required int limit, required int offset}) async{
+    final remission = await (_database.select(_database.remissions)
+    ..orderBy([(tbl) => OrderingTerm.desc(tbl.creationDate)])
+    ..limit(limit, offset: offset)
+    ).get();
+    return _attachLinesInBatch(remission);
+  }
+  @override
+  Future<RemissionWithDetailsRow?>getRemissionById(String id) async{
+    final remission = await (_database.select(_database.remissions)
+      ..where((tbl)=> tbl.id.equals(id))
+    ).getSingleOrNull();
+    if(remission == null) return null;
 
-    // Por cada cabecera, buscamos sus renglones correspondientes
-    for (var headers in rawHeader) {
-      final rawLines = await (_database.select(_database.detailLines)
-      ..where((t)=> t.remisionId.equals(headers.id))).get();
+    final details = await _detailLineDataSource.getLinesByRemission(remission.id);
+    return (remission: remission, details: details);
+  }
+  //Converted the string to int
+  @override
+  Future<int>getTheNextFolio() async{
+    const maxFolioExp = CustomExpression<int>('MAX(CAST(folio AS INTEGER))');
+    final query = _database.selectOnly(_database.remissions)
+    ..addColumns([maxFolioExp]);
 
-      // Convierte las filas de las líneas a DetailLineModel
-      final lineasModel = rawLines.map((l) => DetailLineModel.fromDrift(l)).toList();
+    final row = await query.getSingleOrNull();
+    final currentMax = row?.read(maxFolioExp) ?? 0;
+    return currentMax + 1;
+  }
+  //Push, get all remisison with isSynced == false
+  @override
+  Future<List<RemissionWithDetailsRow>>getPendingSyncItems({int? limit}) async{
+    final query = _database.select(_database.remissions)
+    ..where((tbl)=> tbl.isSynced.equals(false))
+    ..orderBy([(tbl)=> OrderingTerm.asc(tbl.updatedAt)]);
 
-      // Se une la cabecera con sus líneas usando RemissionModel
-      history.add(RemissionModel.fromDrift(headers, lineasModel));
-
+    if(limit != null){
+      query.limit(limit);
     }
-
-    return history;
+    final pendingRemissions = await query.get();
+    return _attachLinesInBatch(pendingRemissions);
   }
 
-  
-
-/// TRANSACTION: Guarda la remisión y sus líneas de manera atómica (Todo o nada)
-  Future<void> guardarRemision(RemissionModel remission) async{
-    // .transaction() asegura la integridad de la base de datos
+  //Push, mark isSynced = true in remissions and her detailsLines
+  @override
+  Future<void>markAsSynchronized(List<String> remissionIds) async{
+    if(remissionIds.isEmpty) return;
     await _database.transaction(() async{
-      //Se convierte el modelo a lo que entiende Drift
-      await _database.into(_database.remissions).insert(remission.toCompanion());
+      await(_database.update(_database.remissions)
+      ..where((tbl) => tbl.id.isIn(remissionIds))
+      ).write(const db.RemissionsCompanion(isSynced: Value(true)));
 
-      //Inserta cada uino de los renglones de detalle
-      for(var lines in remission.detailLines){
-        final lineModel = lines is DetailLineModel
-        ? lines : DetailLineModel.fromEntity(lines);
+      await _detailLineDataSource.markAsSynchronizedViaRemissions(remissionIds);
+    });
+  }
 
-        await _database.into(_database.detailLines).insert(lineModel.toCompanion());
+  //Pull, Save/update the downloaded delivery notes in a single transaction
+  @override
+  Future<void> saveBatchFromServer(List<RemissionWithDetailsCompanion> lote) async{
+    if(lote.isEmpty)return;
+
+    await _database.transaction(() async{
+      for(final item in lote){
+        await _database.into(_database.remissions).insertOnConflictUpdate(item.remission);
+
+        await _detailLineDataSource.synceLinesOfRemission(item.remission.id.value, item.details);
       }
     });
   }
 
-  Future<int> obtenerSiguienteFolio() async{
-    final quantity = await _database.select(_database.remissions).get();
-    return quantity.length + 1;
+  //groups the rows retrieved in a single SELECT statement into memory
+  Future<List<RemissionWithDetailsRow>> _attachLinesInBatch(
+    List<db.Remission> remissions,
+  ) async {
+    if (remissions.isEmpty) return [];
+
+    final ids = remissions.map((r) => r.id).toList();
+    final allLines =
+        await _detailLineDataSource.getLinesByRemissions(ids);
+
+    final linesByRemissionId = <String, List<db.DetailLine>>{};
+    for (final line in allLines) {
+      linesByRemissionId.putIfAbsent(line.remissionId, () => []).add(line);
+    }
+
+    return remissions
+        .map(
+          (r) => (
+            remission: r,
+            details: linesByRemissionId[r.id] ?? const <db.DetailLine>[],
+          ),
+        )
+        .toList();
   }
-
-  Future<RemissionModel?> getRemissionById(String id) async{
-    final remissionNow = await (_database.select(_database.remissions)
-    ..where((tbl) => tbl.id.equals(id))
-    ).getSingleOrNull();
-    if(remissionNow == null) return null;
-
-    final detailRow = await (_database.select(_database.detailLines)
-    ..where((d) => d.remisionId.equals(id))).get();
-
-    final linesModel = detailRow.map((l) => DetailLineModel.fromDrift(l)).toList();
-
-    return RemissionModel.fromDrift(remissionNow, linesModel);
-  }
-
 }

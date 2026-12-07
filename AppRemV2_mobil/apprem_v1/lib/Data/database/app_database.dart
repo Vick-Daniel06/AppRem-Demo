@@ -1,118 +1,142 @@
 
+import 'dart:io';
+import 'package:path/path.dart' as p;
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
 
-//Tabla Productos
-class Products extends Table{
-  TextColumn get id => text()();// Llave primaria en texto (UUID)
-  TextColumn get nombre => text()();
-  RealColumn get pesoKg => real()();// Real equivale a Double en SQLite
-  RealColumn get precioSugerido => real()();
-  @override
-  Set<Column> get primaryKey => {id};// Configuramos el ID como llave primaria
-}
-//Tabla clientes
-class Clients extends Table{
-  TextColumn get id => text()();
-  TextColumn get nombre => text()();
-  TextColumn get ubicacionCliente => text()();
+class Accounts extends Table {
+  TextColumn get id => text()(); // UUID v7
+  TextColumn get companyName => text().nullable()();
+  TextColumn get companyLogoUrl => text().nullable()();
+  BoolColumn get isSubscribed => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get subscriptionExpiration => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
 }
-//Table de Remisiones, lleva la cabecera 
-class Remissions extends Table{
-  TextColumn get id => text()();
+
+
+class Users extends Table {
+  TextColumn get id => text()(); // UUID v7
+  TextColumn get accountId => text().customConstraint('NOT NULL REFERENCES accounts(id) ON DELETE CASCADE')();
+  TextColumn get userName => text().nullable()();
+  TextColumn get email => text().nullable()();
+  TextColumn get userSignatureUrl => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Products extends Table {
+  TextColumn get id => text()(); // UUID v7
+  IntColumn get identificationNumber => integer()(); 
+  TextColumn get accountId => text().customConstraint('NOT NULL REFERENCES accounts(id) ON DELETE CASCADE')();
+  TextColumn get name => text()();
+  TextColumn get saleMethod => text()();
+  RealColumn get weightKg => real().nullable()();
+  RealColumn get suggestedPrice => real()();
+  TextColumn get description => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()(); // Soft Delete
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Clients extends Table {
+  TextColumn get id => text()(); // UUID v7
+  TextColumn get accountId => text().customConstraint('NOT NULL REFERENCES accounts(id) ON DELETE CASCADE')();
+  IntColumn get identificationNumber => integer()();
+  TextColumn get clientName => text()();
+  TextColumn get locationClient => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()(); 
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Remissions extends Table {
+  TextColumn get id => text()(); // UUID v7
+  TextColumn get clientId => text()(); 
+  TextColumn get accountId => text().customConstraint('NOT NULL REFERENCES accounts(id) ON DELETE CASCADE')();
   TextColumn get folio => text()();
-  DateTimeColumn get fechaCreacion => dateTime()();
-  TextColumn get nombreVendedor => text()();
-  TextColumn get nombreCliente => text()();
-  TextColumn get firmaPath => text()();
+  DateTimeColumn get creationDate => dateTime()();
+  TextColumn get companyNameSnapshot => text()();
+  TextColumn get clientNameSnapshot => text()(); // Snapshot protegido
+  RealColumn get totalAmount => real()();
+  TextColumn get clientSignaturePath => text()();
+  TextColumn get userSignaturePath => text()();
+  TextColumn get companyPhotoPath => text().nullable()();
   TextColumn get fotoEvidenciaPath => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  TextColumn get hmacSignature => text()();
 
   @override
   Set<Column> get primaryKey => {id};
-// ÍNDICE PARA OPTIMIZAR LA PAGINACIÓN Y EL ORDEN POR FECHA
+
   @override
   List<Index> get indexes => [
-    Index('remissions_fecha_idx', 'fecha_creacion'),
+    Index('remissions_creation_date_idx', 'creation_date')
   ];
 }
-//Tabal Details Lines(los reglones de la remision)
-class DetailLines extends Table{
-  TextColumn get id => text()();
-// Llave foránea que amarra el renglón a la remisión principal
-  TextColumn get remisionId => text().customConstraint('NOT NULL REFERENCES remissions(id) ON DELETE CASCADE')();
-  TextColumn get productoId => text()();
-  TextColumn get nombreProducto => text()();
-  IntColumn get cantidad => integer()();
-  RealColumn get precioSugeridoOriginal => real()();
-  RealColumn get precioUnitarioEnEseMomento => real()();
+
+class DetailLines extends Table {
+  TextColumn get id => text()(); // UUID v7
+  TextColumn get remissionId => text().customConstraint('NOT NULL REFERENCES remissions(id) ON DELETE CASCADE')();
+  TextColumn get productId => text()(); 
+  TextColumn get accountId => text().customConstraint('NOT NULL REFERENCES accounts(id) ON DELETE CASCADE')();
+  TextColumn get productNameSnapshot => text()(); 
+  RealColumn get amount => real()();
+  RealColumn get originalSuggestedPrice => real()();
+  RealColumn get unitPriceAtThatTime => real()();
+  RealColumn get subTotal => real()();
+  TextColumn get description => text().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+  TextColumn get hmacSignature => text()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
 
-//Aquí registramos todas nuestras tablas
-@DriftDatabase(tables: [Products, Clients, Remissions, DetailLines])
+@DriftDatabase(tables: [Accounts, Users, Products, Clients, Remissions, DetailLines])
 class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
 
-  AppDatabase(): super(_openConnection());
-// El control de versiones
   @override
   int get schemaVersion => 1;
+
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
       onCreate: (Migrator m) async {
-        // 1. Primero creamos físicamente todas las tablas en SQLite
         await m.createAll();
-
-        // 2. Insertamos Clientes semilla (usando los Companions que genera Drift)
-        // Nota: Si tus tablas se llaman "Products" o "Clients", Drift genera "ProductsCompanion"
-        await into(clients).insert(ClientsCompanion.insert(
-          id: 'client-uuid-1',
-          nombre: 'Distribuidora Martínez',
-          ubicacionCliente: 'Av. Constitución #450, Centro',
-        ));
-
-        await into(clients).insert(ClientsCompanion.insert(
-          id: 'client-uuid-2',
-          nombre: 'Abarrotes San Juan',
-          ubicacionCliente: 'Calle Tercera #12, Industrial',
-        ));
-
-        // 3. Insertamos Productos semilla con precios base
-        await into(products).insert(ProductsCompanion.insert(
-          id: 'prod-uuid-1',
-          nombre: 'Caja de Tomate Rojo',
-          pesoKg: 25.0,
-          precioSugerido: 350.0,
-        ));
-
-        await into(products).insert(ProductsCompanion.insert(
-          id: 'prod-uuid-2',
-          nombre: 'Saco de Papa Blanca',
-          pesoKg: 50.0,
-          precioSugerido: 600.0,
-        ));
-
-        await into(products).insert(ProductsCompanion.insert(
-          id: 'prod-uuid-3',
-          nombre: 'Arpilla de Cebolla',
-          pesoKg: 30.0,
-          precioSugerido: 420.0,
-        ));
       },
     );
   }
 }
 
-/// Función interna para abrir la conexión al archivo físico .sqlite en el dispositivo
-QueryExecutor _openConnection(){
-  return driftDatabase(name: 'apprem');
-  
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'apprem_v2.sqlite'));
+    return NativeDatabase.createInBackground(file);
+  });
 }
 

@@ -1,13 +1,15 @@
+import 'package:apprem_v1/Domain/core/result.dart';
 import 'package:apprem_v1/Domain/entities/product.dart';
 
 abstract class ProductRepository {
   
-  Future<void> crearProducto(Product product);
+  Future<Result<void>> saveProduct(Product product);
 
-  Future<List<Product>> obtenerProductos();
+  Future<Result<List<Product>>> getProducts();
 
-  Future<void> actualizarProdcuto(Product product);
+  Future<Result<void>> updateProduct(Product product);
 
-  Future<void> eliminarProducto(String id);
+ Future<Result<void>> deleteProduct(Product product);
+ Future<Result<int>> getNextIdentificationNumber();
 
 }

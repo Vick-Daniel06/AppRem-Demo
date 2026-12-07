@@ -16,8 +16,8 @@ class PdfServiceImpl implements PdfServices {
       final pdf = pw.Document();
 
       pw.MemoryImage? signatureImage;
-      final pathSignature = remission.firmaPath;
-      if( pathSignature.isNotEmpty && await File(remission.firmaPath).exists()){
+      final pathSignature = remission.clientSignaturePath;
+      if( pathSignature.isNotEmpty && await File(remission.clientSignaturePath).exists()){
         final signatureBytes = await File(pathSignature).readAsBytes();
         signatureImage = pw.MemoryImage(signatureBytes);
       }
@@ -29,18 +29,18 @@ class PdfServiceImpl implements PdfServices {
         evidanceImage = pw.MemoryImage(evidanceBytes);
       }
 
-      final dataTable = remission.detailLines.map((linea) {
-                  final importe = linea.cantidad * linea.precioUnitarioEnEseMomento;
+      final dataTable = remission.details.map((linea) {
+                  final importe = linea.amount * linea.unitPriceAtThatTime;
                   return [
-                    linea.nombreProducto,
-                    linea.cantidad.toString(),
-                    '\$${linea.precioUnitarioEnEseMomento.toStringAsFixed(2)}',
+                    linea.productNameSnapshot,
+                    linea.amount.toString(),
+                    '\$${linea.unitPriceAtThatTime.toStringAsFixed(2)}',
                     '\$${importe.toStringAsFixed(2)}',
                   ];
                 }).toList();
-      final granTotal = remission.detailLines.fold<double>(
+      final granTotal = remission.details.fold<double>(
         0.0,
-        (sum, item) => sum + (item.cantidad * item.precioUnitarioEnEseMomento),
+        (sum, item) => sum + (item.amount * item.unitPriceAtThatTime),
       );
 
 pdf.addPage(
@@ -61,9 +61,9 @@ pdf.addPage(
               pw.SizedBox(height: 10),
 
               // DATOS INFORMATIVOS
-              pw.Text('Fecha de Emisión: ${remission.fechaCreacion.toLocal().toString().split(' ')[0]}'),
-              pw.Text('Cliente: ${remission.nombreCliente}'),
-              pw.Text('Vendedor: ${remission.nombreVendedor}'),
+              pw.Text('Fecha de Emisión: ${remission.creationDate.toLocal().toString().split(' ')[0]}'),
+              pw.Text('Cliente: ${remission.clientNameSnapshot}'),
+              pw.Text('Vendedor: ${remission.companyNameSnapshot}'),
               pw.SizedBox(height: 20),
 
               // TABLA DE RENGLONES (Detalle de la mercancía)

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:apprem_v1/Domain/core/result.dart'; //Lib nativa
+import 'package:apprem_v1/Domain/core/result.dart';
+
 
 abstract class SignatureService {
   /// Toma los bytes de la firma dibujada en la UI, los procesa y los guarda

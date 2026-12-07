@@ -1,9 +1,23 @@
+import 'package:apprem_v1/Data/datasources/account_local_data_source.dart';
+import 'package:apprem_v1/Data/datasources/detail_line_data_source.dart';
+import 'package:apprem_v1/Data/datasources/user_local_data_source.dart';
+import 'package:apprem_v1/Data/respositories/account_repository_impl.dart';
+import 'package:apprem_v1/Data/respositories/user_repository_impl.dart';
 import 'package:apprem_v1/Data/services/camera_service_impl.dart';
 import 'package:apprem_v1/Data/services/pdf_service_impl.dart';
 import 'package:apprem_v1/Data/services/signature_service_impl.dart';
+import 'package:apprem_v1/Domain/respositories_interfaces/account_repository.dart';
+import 'package:apprem_v1/Domain/respositories_interfaces/user_repository.dart';
 import 'package:apprem_v1/Domain/services_interfaces/camera_services.dart';
 import 'package:apprem_v1/Domain/services_interfaces/pdf_services.dart';
 import 'package:apprem_v1/Domain/services_interfaces/signature_services.dart';
+import 'package:apprem_v1/Domain/usecases/User/get_or_create_user_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/User/migrate_user_from_cloud_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/User/update_user_profile_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/account/get_or_create_account_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/account/migrate_account_from_cloud_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/account/update_account_profile_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/account/update_account_subscription_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/remission/create_remission_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/generate_pdf_and_share_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_folio_use_case.dart';
@@ -23,7 +37,7 @@ import 'package:apprem_v1/Domain/usecases/product/delete_product_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/product/save_product_use_case.dart';
 
 import 'package:apprem_v1/Data/datasources/client_local_data_source.dart';
-import 'package:apprem_v1/Data/datasources/product_local_data_source.dart'; ///encuentra el archivo en data y no en Data como debe de ser
+import 'package:apprem_v1/Data/datasources/product_local_data_source.dart'; 
 import 'package:apprem_v1/Data/datasources/remission_local_data_source.dart';
 
 import 'Domain/respositories_interfaces/client_repository.dart';
@@ -38,26 +52,91 @@ final sl = GetIt.instance; //sl es la instancia global de Get
 Future<void> init() async{
   //Registra una unica instancia de la base de datos a toda la app
   sl.registerSingleton<AppDatabase>(AppDatabase());
+  //DATA SOUIRCE
   /// Se inicializa solo cuando alguien los pide por primera vez
   /// Se inyecta la instancia AppDatabase que se regitra arriba en el sl
-  sl.registerLazySingleton(()=> ProductLocalDataSource(sl<AppDatabase>()));
-  sl.registerLazySingleton(()=> ClientLocalDataSource(sl<AppDatabase>()));
-  sl.registerLazySingleton(()=> RemissionLocalDataSource(sl<AppDatabase>()));
+  sl.registerLazySingleton<AccountLocalDataSource>(
+    () => AccountLocalDataSourceImpl(sl<AppDatabase>()),
+  );
 
+  sl.registerLazySingleton<UserLocalDataSource>(
+    () => UserLocalDataSourceImpl(sl<AppDatabase>()),
+  );
 
-//Se registra la interfaz del dominio y que GetIt devuelva la implementacion de la capa data
+  sl.registerLazySingleton<ProductLocalDataSource>(
+    () => ProductLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+
+  sl.registerLazySingleton<ClientLocalDataSource>(
+    () => ClientLocalDataSourceImpl(sl<AppDatabase>()),
+  );
+
+  sl.registerLazySingleton<DetailLineDataSource>(
+    () => DetailLineDataSourceImpl(sl<AppDatabase>()),
+  );
+  sl.registerLazySingleton<RemissionLocalDataSource>(
+    () => RemissionLocalDataSourceImpl(
+      sl<AppDatabase>(),
+      sl<DetailLineDataSource>(),
+    ),
+  );
+
+  //repositories
+  sl.registerLazySingleton<AccountRepository>(
+    () => AccountRepositoryImpl(
+      localDataSource: sl<AccountLocalDataSource>(),
+    ),
+  );
+
+  sl.registerLazySingleton<UserRepository>(
+    () => UserRepositoryImpl(
+      localDataSource: sl<UserLocalDataSource>(),
+    ),
+  );
+
   sl.registerLazySingleton<ProductRepository>(
-    ()=> ProductRepositoryImpl(sl<ProductLocalDataSource>()),
+    () => ProductRepositoryImpl(
+      localDataSource: sl<ProductLocalDataSource>(),
+    ),
   );
 
   sl.registerLazySingleton<ClientRepository>(
-    ()=> ClientRepositoryImpl(sl<ClientLocalDataSource>()),
+    () => ClientRepositoryImpl(
+      localDataSource: sl<ClientLocalDataSource>(),
+    ),
   );
 
   sl.registerLazySingleton<RemissionRepository>(
-    ()=> RemissionRepositoryImpl(sl<RemissionLocalDataSource>()),
+    () => RemissionRepositoryImpl(
+      localDataSource: sl<RemissionLocalDataSource>(),
+    ),
   );
+
   //USE CASEs
+  //Account
+  sl.registerLazySingleton(
+    () => GetOrCreateAccountUseCase(sl<AccountRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => UpdateAccountProfileUseCase(sl<AccountRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => MigrateAccountFromCloudUsecase(sl<AccountRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => UpdateAccountSubscriptionUsecase(sl<AccountRepository>()),
+  );
+//User
+  sl.registerLazySingleton(
+    () => GetOrCreateUserUseCase(sl<UserRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => UpdateUserProfileUsecase(sl<UserRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => MigrateUserFromCloudUsecase(sl<UserRepository>()),
+  );
+
   sl.registerLazySingleton(()=> SaveProductUseCase(sl<ProductRepository>()));
   sl.registerLazySingleton(()=> DeleteProductUseCase(sl<ProductRepository>()));
 
