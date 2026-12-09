@@ -58,21 +58,51 @@ class Remission extends Equatable {
     required List<DetailLine> details,
     String hmacSignature = '',
   }) {
-    if (folio.trim().isEmpty) return const Failure('El folio es obligatorio.');
-    if (details.isEmpty) return const Failure('La remisión debe tener al menos un detalle.');
-    
-    // Cálculo seguro del total iterando los subtotales, como en C#
+final effectiveId = id ?? const Uuid().v7();
+
+    if (folio.trim().isEmpty) {
+      return const Failure('El folio es obligatorio.');
+    }
+    if (companyNameSnapshot.trim().isEmpty) {
+      return const Failure('El nombre del negocio es obligatorio.');
+    }
+    if (clientNameSnapshot.trim().isEmpty) {
+      return const Failure('El nombre del cliente es obligatorio.');
+    }
+    if (clientSignaturePath.trim().isEmpty) {
+      return const Failure('La firma del cliente es obligatoria.');
+    }
+    if (userSignaturePath.trim().isEmpty) {
+      return const Failure('La firma del vendedor es obligatoria.');
+    }
+    if (details.isEmpty) {
+      return const Failure('La remisión debe tener al menos un detalle.');
+    }
+
     double calculatedTotal = 0;
-    for (var detail in details) {
+    for (final detail in details) {
+      if (detail.remissionId != effectiveId) {
+        return const Failure(
+          'Una línea de detalle no corresponde al identificador de esta remisión.',
+        );
+      }
+      if (detail.accountId != accountId) {
+        return const Failure(
+          'Una línea de detalle no pertenece a la misma cuenta.',
+        );
+      }
       calculatedTotal += detail.subTotal;
     }
+    calculatedTotal = (calculatedTotal * 100).roundToDouble() / 100;
+
+    final nowUtc = DateTime.now().toUtc();
 
     return Success(Remission._(
       id: id ?? const Uuid().v7(),
       clientId: clientId,
       accountId: accountId,
       folio: folio,
-      creationDate: creationDate ?? DateTime.now(),
+      creationDate: creationDate ?? nowUtc,
       companyNameSnapshot: companyNameSnapshot,
       clientNameSnapshot: clientNameSnapshot,
       totalAmount: calculatedTotal,
@@ -80,7 +110,7 @@ class Remission extends Equatable {
       userSignaturePath: userSignaturePath,
       companyPhotoPath: companyPhotoPath,
       fotoEvidenciaPath: fotoEvidenciaPath,
-      updatedAt: updatedAt ?? DateTime.now(),
+      updatedAt: updatedAt ?? nowUtc,
       isSynced: isSynced,
       details: List.unmodifiable(details), // unmodifiable protected against external modifications
       hmacSignature: hmacSignature,

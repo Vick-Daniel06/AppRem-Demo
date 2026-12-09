@@ -1,7 +1,8 @@
 import 'package:apprem_v1/Domain/core/result.dart';
+import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
-class Client {
+class Client extends Equatable{
 final String id;
   final String accountId;
   final int identificationNumber;
@@ -50,18 +51,43 @@ final String id;
       isSynced: isSynced,
     ));
   }
+  
 
   Result<Client> markAsDeleted() {
+    if (deletedAt != null) {
+      return const Failure('Este cliente ya se encuentra eliminado.');
+    }
+    final nowUtc = DateTime.now().toUtc();
     return Success(Client._(
       id: id,
       accountId: accountId,
       identificationNumber: identificationNumber,
       clientName: clientName,
       locationClient: locationClient,
-      updatedAt: DateTime.now(),
-      deletedAt: DateTime.now(), 
+      updatedAt: nowUtc,
+      deletedAt: nowUtc, 
       isSynced: false,
     ));
+  }
+
+  Result<Client> updateInfo({
+    String? clientName,
+    String? locationClient,
+  }) {
+    if (deletedAt != null) {
+      return const Failure('No se puede editar un cliente eliminado.');
+    }
+
+    return Client.create(
+      id: id,
+      accountId: accountId,
+      identificationNumber: identificationNumber,
+      clientName: clientName ?? this.clientName,
+      locationClient: locationClient ?? this.locationClient,
+      updatedAt: DateTime.now().toUtc(),
+      deletedAt: deletedAt,
+      isSynced: false,
+    );
   }
   
   Client copyWith({

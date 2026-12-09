@@ -45,10 +45,20 @@ class DetailLine extends Equatable {
     bool isSynced = false,
     String hmacSignature = ''
   }) {
-    if (amount <= 0) return const Failure('La cantidad debe ser mayor a cero.');
-    if (unitPriceAtThatTime < 0) return const Failure('El precio unitario no puede ser negativo.');
-
-    final subTotal = amount * unitPriceAtThatTime;
+    if (productNameSnapshot.trim().isEmpty) {
+      return const Failure('El nombre del producto en el detalle es obligatorio.');
+    }
+    if (!amount.isFinite || amount <= 0) {
+      return const Failure('La cantidad debe ser mayor a cero.');
+    }
+    if (!originalSuggestedPrice.isFinite || originalSuggestedPrice < 0) {
+      return const Failure('El precio sugerido original no puede ser negativo.');
+    }
+    if (!unitPriceAtThatTime.isFinite || unitPriceAtThatTime < 0) {
+      return const Failure('El precio unitario no puede ser negativo.');
+    }
+    //Round to 2 decimal places
+    final subTotal = ((amount * unitPriceAtThatTime) * 100).roundToDouble() / 100;
 
     return Success(DetailLine._(
       id: id ?? const Uuid().v7(),

@@ -18,6 +18,17 @@ import 'package:apprem_v1/Domain/usecases/account/get_or_create_account_use_case
 import 'package:apprem_v1/Domain/usecases/account/migrate_account_from_cloud_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/account/update_account_profile_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/account/update_account_subscription_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/client/create_client_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/client/delete_client_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/client/get_clients_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/client/update_client_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/media/capture_image_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/media/delete_local_image_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/media/delete_local_signature_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/media/save_signature_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/product/create_product_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/product/get_products_usecase.dart';
+import 'package:apprem_v1/Domain/usecases/product/update_product_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/remission/create_remission_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/generate_pdf_and_share_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_folio_use_case.dart';
@@ -32,9 +43,7 @@ import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:apprem_v1/Data/database/app_database.dart';
 
-import 'package:apprem_v1/Domain/usecases/client/save_client_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/product/delete_product_use_case.dart';
-import 'package:apprem_v1/Domain/usecases/product/save_product_use_case.dart';
 
 import 'package:apprem_v1/Data/datasources/client_local_data_source.dart';
 import 'package:apprem_v1/Data/datasources/product_local_data_source.dart'; 
@@ -137,23 +146,60 @@ Future<void> init() async{
     () => MigrateUserFromCloudUsecase(sl<UserRepository>()),
   );
 
-  sl.registerLazySingleton(()=> SaveProductUseCase(sl<ProductRepository>()));
-  sl.registerLazySingleton(()=> DeleteProductUseCase(sl<ProductRepository>()));
+// Product
+  sl.registerLazySingleton(
+    () => GetProductsUsecase(sl<ProductRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => CreateProductUsecase(sl<ProductRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => UpdateProductUsecase(sl<ProductRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => DeleteProductUseCase(sl<ProductRepository>()),
+  );
 
-  sl.registerLazySingleton(()=> SaveClientUseCase(sl<ClientRepository>()));
-
+// Client
+  sl.registerLazySingleton(
+    () => GetClientsUsecase(sl<ClientRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => CreateClientUsecase(sl<ClientRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => UpdateClientUsecase(sl<ClientRepository>()),
+  );
+  sl.registerLazySingleton(
+    () => DeleteClientUsecase(sl<ClientRepository>()),
+  );
+//Remission
   sl.registerLazySingleton(()=> CreateRemissionUseCase(sl<RemissionRepository>()));
   sl.registerLazySingleton(()=> GetFolioUseCase(sl<RemissionRepository>()));
   sl.registerLazySingleton(()=> GetHistorialRemissionUseCase(sl<RemissionRepository>()));
   sl.registerLazySingleton(()=> GeneratePdfAndShareUseCase(sl<PdfServices>()));
   sl.registerLazySingleton(()=> GetRemissionByIdUseCase(sl<RemissionRepository>()));
-  
-  
-  //External services
+
+
+ //External services
   // Registra el contrato de la cámara apuntando a su implementación nativa
   sl.registerLazySingleton<CameraServices>(() => CameraServiceImpl());
   sl.registerLazySingleton<SignatureService>(()=> SignatureServiceImpl());
   sl.registerLazySingleton<PdfServices>(()=> PdfServiceImpl());
+  //MEDIA
+  sl.registerLazySingleton(
+    ()=> CaptureImageUsecase(sl<CameraServices>()),
+  );
+  sl.registerLazySingleton(
+    ()=> DeleteLocalImageUsecase(sl<CameraServices>()),
+  );
+  sl.registerLazySingleton(
+    ()=> SaveSignatureUsecase(sl<SignatureService>()),
+  );
+  sl.registerLazySingleton(
+    ()=> DeleteLocalSignatureUsecase(sl<SignatureService>()),
+  );
+  
 
   //BLOCS
   //registerFactory por que el BlLoC se debe cerrar y volver a crear opara evitar fugas de memoria
@@ -177,14 +223,14 @@ Future<void> init() async{
   sl.registerFactory(
     ()=> ProductBloc(
       productRepository: sl<ProductRepository>(),
-      saveProductUseCase: sl<SaveProductUseCase>(),
+      saveProductUseCase: sl<CreateProductUsecase>(),
       deleteProductUseCase: sl<DeleteProductUseCase>(),
     )
   );
   sl.registerFactory(
     ()=> ClientBloc(
       clientReposritory: sl<ClientRepository>(), 
-      saveClientUseCase: sl<SaveClientUseCase>(), 
+      saveClientUseCase: sl<CreateClientUsecase>(), 
       )
   );
 

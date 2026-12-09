@@ -1,12 +1,17 @@
 import 'dart:typed_data';
-
 import 'package:apprem_v1/Domain/core/result.dart';
 
+enum SignatureOwner {client, seller}
 
 abstract class SignatureService {
-  /// Toma los bytes de la firma dibujada en la UI, los procesa y los guarda
-  /// como un archivo de imagen (.png) en el almacenamiento seguro de la app.
-  /// 
-  /// Retorna un [String] con la ruta local del archivo de la firma generado.
-  Future<Result<String>> guardarFirmaDigital(Uint8List bytesFirma);
+  /// Valida, recorta márgenes vacíos, limita resolución y guarda el PNG en disco permanente.
+  /// Devuelve la ruta local definitiva del archivo `.png`.
+  Future<Result<String>> saveSignature({
+    required Uint8List pngBytes,
+    required SignatureOwner owner,
+  });
+
+  /// Elimina una firma local previamente guardada (ej. si el usuario vuelve a firmar o limpia su perfil).
+  /// Ignora de forma segura URLs remotas (`http`/`https`) y rutas fuera del directorio de la app.
+  Future<Result<void>> deleteLocalSignature(String signaturePath);
 }

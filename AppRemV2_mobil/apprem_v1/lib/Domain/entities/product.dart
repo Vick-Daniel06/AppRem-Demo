@@ -73,6 +73,10 @@ final String id;
 
 
   Result<Product> markAsDeleted() {
+    if(deletedAt != null){
+      return const Failure('Este producto ya se encuentra eliminado');
+    }
+    final nowUtc = DateTime.now().toUtc();
     return Success(Product._(
       id: id,
       identificationNumber: identificationNumber,
@@ -82,10 +86,37 @@ final String id;
       weightKg: weightKg,
       suggestedPrice: suggestedPrice,
       description: description,
-      updatedAt: DateTime.now(),
-      deletedAt: DateTime.now(),
+      updatedAt: nowUtc,
+      deletedAt: nowUtc,
       isSynced: false, 
     ));
+  }
+  Result<Product> updateDetails({
+    String? name,
+    SaleMethod? saleMethod,
+    double? weightKg,
+    double? suggestedPrice,
+    String? description,
+    bool clearWeight = false,
+    bool clearDescription = false,
+  }){
+    if(deletedAt != null){
+      return const Failure('No se puede editar un producto eliminado');
+    }
+    return Product.create(
+      id: id,
+      identificationNumber: identificationNumber,
+      accountId: accountId,
+      name: name ?? this.name,
+      saleMethod: saleMethod ?? this.saleMethod,
+      weightKg: clearWeight ? null : (weightKg ?? this.weightKg),
+      suggestedPrice: suggestedPrice ?? this.suggestedPrice,
+      description:
+          clearDescription ? null : (description ?? this.description),
+      updatedAt: DateTime.now().toUtc(),
+      deletedAt: deletedAt,
+      isSynced: false,
+    );
   }
   
     Product copyWith({
