@@ -1,9 +1,7 @@
-﻿using AppRem.Domain.Entities.Operational;
-using AppRem.Domain.UseCase;
+﻿using AppRem.Domain.UseCase;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.Net.NetworkInformation;
 using WebApi.DTOs.WebHook;
 using WebApi.Mappers;
 

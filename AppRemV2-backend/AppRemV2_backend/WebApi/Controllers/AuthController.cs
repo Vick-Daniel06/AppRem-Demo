@@ -2,12 +2,10 @@
 using AppRem.Domain.Entities.Security;
 using AppRem.Domain.Interface;
 using AppRem.Domain.UseCase;
-using Azure.Core;
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Identity.Client;
 using System.Security.Claims;
 using WebApi.DTOs.AuthenticationDto;
 using WebApi.Mappers;
