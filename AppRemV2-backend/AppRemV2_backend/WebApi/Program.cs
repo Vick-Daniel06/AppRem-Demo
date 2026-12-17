@@ -13,8 +13,6 @@ using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
-builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -30,15 +28,15 @@ builder.Services.AddControllers()
 
 builder.Services.AddScoped<ISyncRepository, SyncRepository>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
-builder.Services.AddScoped<ISyncUseCase, SyncUseCase>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<ISyncUseCase, SyncUseCase>();
 //External services
 builder.Services.AddScoped<IJwtTokenGenerator, JwtGenerator>();
 //Storage local
 builder.Services.AddScoped<IBlobStorageService, LocalStorageService>();
 
 //UseCase
-builder.Services.AddScoped<SyncUseCase>();
+
 builder.Services.AddScoped<AuthUseCase>();
 builder.Services.AddScoped<PaymentUseCase>();
 
@@ -56,7 +54,14 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.RequireHttpsMetadata = false;//Solo para desarrollo local, en producción debe ser true
+    if(!builder.Environment.IsDevelopment())
+    {
+        options.RequireHttpsMetadata = true;
+    }
+    else
+    {
+        options.RequireHttpsMetadata = false;
+    }
     options.SaveToken = true;
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -122,12 +127,15 @@ builder.Services.AddRateLimiter(
 
 var app = builder.Build();
 
-
 app.UseHttpsRedirection(); //HTTPS
 
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment()) { 
+    app.MapOpenApi();
+}
 
 //to open locals URL with authentication
 app.UseStaticFiles( new StaticFileOptions
