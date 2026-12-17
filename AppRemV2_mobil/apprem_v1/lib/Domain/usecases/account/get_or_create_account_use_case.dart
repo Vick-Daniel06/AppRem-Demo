@@ -19,7 +19,7 @@ class GetOrCreateAccountUseCase {
     };
   }
   Future<Result<Account>> _createAndSaveInitialAccount() async{
-    final createResult = Account.create();
+    final createResult = Account.create(companyName: 'Company');
 
     return switch(createResult){
       Failure(errorMessage: final msg)=> Failure(msg),

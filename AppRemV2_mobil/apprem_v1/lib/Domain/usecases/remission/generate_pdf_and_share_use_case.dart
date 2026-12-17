@@ -13,6 +13,7 @@ class GeneratePdfAndShareUseCase {
     required Remission remission,
     String? clientLocation,
     String? sellerName,
+    Uint8List? preGenerateBytes,
   }) async {
     if(remission.folio.trim().isEmpty){
       return const Failure(
@@ -24,6 +25,11 @@ class GeneratePdfAndShareUseCase {
         'No se puede generar un PDF de una remisión sin productos.',
       );
     }
+    late final Uint8List pdfBytes;
+    if(preGenerateBytes != null && preGenerateBytes.isNotEmpty){
+      pdfBytes = preGenerateBytes;
+    } else{
+
     final pdfResult = await _pdfServices.generateRemissionPdf(
       remission,
       clientLocation: clientLocation,
@@ -32,8 +38,8 @@ class GeneratePdfAndShareUseCase {
     if(pdfResult is Failure<Uint8List>){
       return Failure(pdfResult.errorMessage);
     }
-
     final pdfBytes = (pdfResult as Success<Uint8List>).value;
+    }
     final safeFolio = remission.folio
         .trim()
         .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
