@@ -3,7 +3,7 @@ import 'package:apprem_v1/Domain/entities/product.dart';
 import 'package:apprem_v1/Presentation/blocs/clients/client_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/historial/historial_bloc.dart';
-import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_bloc.dart';
+import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/products/product_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
 import 'package:apprem_v1/Presentation/pages/client_form_screen.dart';
@@ -62,7 +62,7 @@ class AppRouter{
             builder: (context, state) {
               final remissionId = state.pathParameters['id']!;
               return BlocProvider(
-                create: (context)=> di.sl<PdfBloc>(),
+                create: (context)=> di.sl<PdfGenerateBloc>(),
                 child: PdfPreviewPage(remissionId: remissionId),
                 );
             },

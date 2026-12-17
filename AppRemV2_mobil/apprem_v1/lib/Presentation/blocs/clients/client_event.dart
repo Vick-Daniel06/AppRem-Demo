@@ -1,35 +1,58 @@
-
-
 import 'package:apprem_v1/Domain/entities/client.dart';
 import 'package:equatable/equatable.dart';
-//EQUATABLE AL COMPARA OBJETOS, SI HAY UN ERROR Y DA OTRA VEZ EL ERROR YA NO LO MUESTRA LA SEGUNDA VEZ POR QUE CREE QUE ES LO MISMO
 
-abstract class ClientEvent extends Equatable {
+sealed class ClientEvent extends Equatable {
   const ClientEvent();
 
   @override
   List<Object?> get props => [];
 }
 
-class LoadClientEvent extends ClientEvent{}
+final class LoadClientsEvent extends ClientEvent{
+  final String? query;
 
-class AddClientEvent extends ClientEvent{
-  final Client client;
-  const AddClientEvent(this.client);
-
-  @override
-  List<Object?> get props => [client];
-}
-class UpdateClientEvent extends ClientEvent{
-  final Client client;
-  const UpdateClientEvent(this.client);
+  const LoadClientsEvent({this.query});
 
   @override
-  List<Object?> get props => [client];
+  List<Object?>get props => [query];
 }
-class DeleteClientEvent extends ClientEvent{
-  final String id;
-  const DeleteClientEvent(this.id);
-  @override 
-  List<Object?> get props => [id];
+
+final class SearchClientEvent extends ClientEvent{
+  final String? query;
+  const SearchClientEvent(this.query);
+
+  @override
+  List<Object?>get props => [query];
+}
+final class CreateClientEvent extends ClientEvent{
+  final String accountId;
+  final String clientName;
+  final String locationClient;
+  const CreateClientEvent({
+    required this.accountId,
+    required this.clientName,
+    required this.locationClient
+  });
+  @override
+  List<Object?>get props => [accountId,clientName,locationClient];
+}
+final class UpdateClientEvent extends ClientEvent{
+  final Client currentClient;
+  final String? clientName;
+  final String? locationClient;
+  const UpdateClientEvent({
+    required this.currentClient,
+    this.clientName,
+    this.locationClient
+  });
+
+  @override
+  List<Object?> get props => [currentClient, clientName, locationClient];
+}
+
+final class DeleteClientEvent extends ClientEvent{
+  final Client client;
+  const DeleteClientEvent(this.client);
+  @override
+  List<Object?>get props =>[client];
 }

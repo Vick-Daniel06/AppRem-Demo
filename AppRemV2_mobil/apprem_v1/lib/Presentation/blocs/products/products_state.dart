@@ -2,37 +2,53 @@
 import 'package:apprem_v1/Domain/entities/product.dart';
 import 'package:equatable/equatable.dart';
 
-abstract class ProductState extends Equatable {
-  const ProductState();
+enum ProductStatus { initial, loading, loaded, submitting, error }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class ProductInitial extends ProductState {}
-
-class ProductLoading extends ProductState {}
-
-class ProductLoaded extends ProductState {
+class ProductState extends Equatable {
+  final ProductStatus status;
   final List<Product> products;
-  const ProductLoaded(this.products);
+  final String searchQuery;
+  final Product? lastCreatedProduct;
+  final String? errorMessage;
+  final String? successMessage;
 
-  @override
-  List<Object?> get props => [products];
+  const ProductState({
+    this.status = ProductStatus.initial,
+    this.products = const [],
+    this.searchQuery = '',
+    this.lastCreatedProduct,
+    this.errorMessage,
+    this.successMessage,
+  });
+  bool get isBusy =>
+      status == ProductStatus.loading || status == ProductStatus.submitting;
+
+  ProductState copyWith({
+    ProductStatus? status,
+    List<Product>? products,
+    String? searchQuery,
+    Product? lastCreatedProduct,
+    String? errorMessage,
+    String? successMessage,
+  }) {
+    return ProductState(
+      status: status ?? this.status,
+      products: products ?? this.products,
+      searchQuery: searchQuery ?? this.searchQuery,
+      lastCreatedProduct: lastCreatedProduct,//Transient fields, clean for default
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    );
+  }
+
+@override
+  List<Object?> get props => [
+        status,
+        products,
+        searchQuery,
+        lastCreatedProduct,
+        errorMessage,
+        successMessage,
+      ];
 }
 
-class ProductOperationSuccess extends ProductState {
-  final String message;
-  const ProductOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class ProductError extends ProductState {
-  final String message;
-  const ProductError(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}

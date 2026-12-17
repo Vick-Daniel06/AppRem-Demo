@@ -2,7 +2,7 @@ import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_bloc.dar
 import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_event.dart';
 import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_state.dart';
 import 'package:apprem_v1/Presentation/blocs/products/product_bloc.dart';
-import 'package:apprem_v1/Presentation/blocs/remissionForm/creator_state.dart';
+import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_state.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_event.dart';
 import 'package:apprem_v1/Presentation/widgets/selector_client_modal.dart';

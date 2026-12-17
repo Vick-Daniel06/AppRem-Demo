@@ -1,94 +1,123 @@
 import 'package:apprem_v1/Domain/core/result.dart';
 import 'package:apprem_v1/Domain/entities/remission.dart';
+import 'package:apprem_v1/Domain/usecases/remission/generate_pdf_and_share_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_historial_remission_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/remission/get_remission_by_id_use_case.dart';
 import 'package:apprem_v1/Presentation/blocs/historial/historial_event.dart';
 import 'package:apprem_v1/Presentation/blocs/historial/historial_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HistorialBloc extends Bloc<HistorialEvent, HistorialState> {
-  final GetHistorialRemissionUseCase _getHistorialRemissionUseCase;
-  static const int _limit = 10;
+final GetHistorialRemissionUseCase _getRemissionsHistory;
+  final GetRemissionByIdUseCase _getRemissionById;
+
+  static const int _pageSize = 20;
 
   HistorialBloc({
-    required GetHistorialRemissionUseCase getHistorialRemissionUseCase
-  }) : _getHistorialRemissionUseCase = getHistorialRemissionUseCase,
-  super(const HistorialState()){
-    on<GetHistoryInitial>(_onCargarInicial);
-    on<GetNextPage>(_onCargarSiguiente);
+    required GetHistorialRemissionUseCase getRemissionsHistory,
+    required GetRemissionByIdUseCase getRemissionById,
+  })  : _getRemissionsHistory = getRemissionsHistory,
+        _getRemissionById = getRemissionById,
+        super(const HistorialState()) {
+    on<LoadHistoryEvent>(_onLoadHistory);
+    on<LoadMoreHistoryEvent>(_onLoadMoreHistory);
+    on<LoadRemissionDetailEvent>(_onLoadRemissionDetail);
+    on<ClearSelectedRemissionEvent>(_onClearSelectedRemission);
+  }
+Future<void> _onLoadHistory(
+    LoadHistoryEvent event,
+    Emitter<HistorialState> emit,
+  ) async {
+    if (!event.isRefresh) {
+      emit(state.copyWith(status: HistoryStatus.loading));
+    }
+
+    final result = await _getRemissionsHistory(
+      limit: _pageSize,
+      offset: 0,
+    );
+
+    switch (result) {
+      case Success(value: final remissions):
+        emit(state.copyWith(
+          status: HistoryStatus.loaded,
+          remissions: remissions,
+          hasReachedMax: remissions.length < _pageSize,
+        ));
+      case Failure(errorMessage: final msg):
+        emit(state.copyWith(
+          status: HistoryStatus.error,
+          errorMessage: msg,
+        ));
+    }
   }
 
-  Future<void> _onCargarInicial(
-    GetHistoryInitial event,
-    Emitter<HistorialState> emit
+  Future<void> _onLoadMoreHistory(
+    LoadMoreHistoryEvent event,
+    Emitter<HistorialState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true, error: null));
-    try {
-      final result = await _getHistorialRemissionUseCase(limit: _limit, offset: 0);
+    if (state.hasReachedMax ||
+        state.isLoadingMore ||
+        state.status == HistoryStatus.loading) {
+      return;
+    }
 
-      if (result is Success<List<Remission>>) {
-        final list = result.data;
-      emit(state.copyWith(
-          remission: list,
-          hasReachedMax: list.length < _limit,
-        isLoading: false,
-      ));
-      } else if (result is Failure) {
-        final failure = result as Failure;
-      emit(state.copyWith(
-          error: failure.message,
-        isLoading: false,
-      ));
-      } else {
+    emit(state.copyWith(status: HistoryStatus.loadingMore));
 
+    final result = await _getRemissionsHistory(
+      limit: _pageSize,
+      offset: state.remissions.length,
+    );
+
+    switch (result) {
+      case Success(value: final nextPage):
+        final existingIds = state.remissions.map((r) => r.id).toSet();
+        final uniqueItems =
+            nextPage.where((r) => !existingIds.contains(r.id)).toList();
+
+        emit(state.copyWith(
+          status: HistoryStatus.loaded,
+          remissions: [...state.remissions, ...uniqueItems],
+          hasReachedMax: nextPage.length < _pageSize,
+        ));
+      case Failure(errorMessage: final msg):
+        emit(state.copyWith(
+          status: HistoryStatus.error,
+          errorMessage: msg,
+        ));
+    }
+  }
+
+  Future<void> _onLoadRemissionDetail(
+    LoadRemissionDetailEvent event,
+    Emitter<HistorialState> emit,
+  ) async {
+    emit(state.copyWith(status: HistoryStatus.loadingDetail));
+
+    final result = await _getRemissionById(event.remissionId);
+
+    switch (result) {
+      case Success(value: final remission):
+        emit(state.copyWith(
+          status: HistoryStatus.loaded,
+          selectedRemission: remission,
+        ));
+      case Failure(errorMessage: final msg):
+        emit(state.copyWith(
+          status: HistoryStatus.error,
+          errorMessage: msg,
+        ));
+    }
+  }
+
+  void _onClearSelectedRemission(
+    ClearSelectedRemissionEvent event,
+    Emitter<HistorialState> emit,
+  ) {
     emit(state.copyWith(
-          error: 'Error de tipo: Se recibió un resultado desconocido',
-      isLoading: false,
+      status: HistoryStatus.loaded,
+      clearSelectedRemission: true,
     ));
   }
-    } catch (e) {
-      emit(state.copyWith(
-        error: 'Ocurrio un erro inesperado: $e',
-        isLoading: false,
-      ));
-    }
-  }
-
-  Future<void> _onCargarSiguiente(
-    GetNextPage event,
-    Emitter<HistorialState> emit
-  ) async {
-    if (state.hasReachedMax || state.isLoading) return;
-
-    emit(state.copyWith(isLoading: true));
-    try {
-      final currentOffset = state.remission.length;
-      final result = await _getHistorialRemissionUseCase(limit: _limit, offset: currentOffset);
-
-      if (result is Success<List<Remission>>) {
-        final newList = result.data;
-        emit(state.copyWith(
-          remission: List.of(state.remission)..addAll(newList),
-          hasReachedMax: newList.length < _limit,
-          isLoading: false,
-        ));
-      } else if (result is Failure) {
-        final failure = result as Failure;
-        emit(state.copyWith(
-          error: failure.message,
-          isLoading: false,
-        ));
-      } else {
-        // Caso de escape
-        emit(state.copyWith(
-          error: 'Error inesperado en la carga de página',
-          isLoading: false,
-        ));
-      }
-    }catch (e) {
-      emit(state.copyWith(
-        error: 'Error al cargar mas registros $e',
-        isLoading: false,
-      ));
-    }
-  }
+ 
 }

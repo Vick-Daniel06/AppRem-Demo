@@ -31,13 +31,14 @@ import 'package:apprem_v1/Domain/usecases/product/get_products_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/product/update_product_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/remission/create_remission_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/generate_pdf_and_share_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/remission/generate_remission_pdf_usecase.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_folio_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_historial_remission_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_remission_by_id_use_case.dart';
 import 'package:apprem_v1/Presentation/blocs/clients/client_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/historial/historial_bloc.dart';
-import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_bloc.dart';
+import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/products/product_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -179,6 +180,7 @@ Future<void> init() async{
   sl.registerLazySingleton(()=> GetHistorialRemissionUseCase(sl<RemissionRepository>()));
   sl.registerLazySingleton(()=> GeneratePdfAndShareUseCase(sl<PdfServices>()));
   sl.registerLazySingleton(()=> GetRemissionByIdUseCase(sl<RemissionRepository>()));
+  sl.registerLazySingleton(()=> GenerateRemissionPdfUsecase(sl<PdfServices>()));
 
 
  //External services
@@ -204,33 +206,47 @@ Future<void> init() async{
   //BLOCS
   //registerFactory por que el BlLoC se debe cerrar y volver a crear opara evitar fugas de memoria
   sl.registerFactory(
-    () => HistorialBloc(getHistorialRemissionUseCase: sl<GetHistorialRemissionUseCase>()),
+    () => HistorialBloc(
+      getRemissionsHistory: sl<GetHistorialRemissionUseCase>(),
+      getRemissionById: sl<GetRemissionByIdUseCase>(),
+      ),
   );
   sl.registerFactory(
     ()=> RemformBloc(
-      clientRepo: sl<ClientRepository>(),
-      productRepository: sl<ProductRepository>(),
-      getFolio: sl<GetFolioUseCase>(),
-      createRem: sl<CreateRemissionUseCase>(),
+      getClients: sl<GetClientsUsecase>(),
+      getProducts: sl<GetProductsUsecase>(),
+      getNextFolio: sl<GetFolioUseCase>(),
+      createRemission: sl<CreateRemissionUseCase>(),
     ),
   );
   sl.registerFactory(
-    () => DeviceActionBloc(cameraServices: sl<CameraServices>(), signatureService: sl<SignatureService>())
+    () => DeviceActionBloc(
+      captureImage: sl<CaptureImageUsecase>(),
+      deleteLocalImage: sl<DeleteLocalImageUsecase>(),
+      saveSignature: sl<SaveSignatureUsecase>(),
+      deleteLocalSignature: sl<DeleteLocalSignatureUsecase>(),
+    ),
   );
   sl.registerFactory(
-  ()=> PdfBloc(generatePdfAndShareUseCase: sl<GeneratePdfAndShareUseCase>(), getRemissionByIdUseCase: sl<GetRemissionByIdUseCase>())
+    () => PdfGenerateBloc(
+      generateRemissionPdf: sl<GenerateRemissionPdfUsecase>(),
+      generatePdfAndShare: sl<GeneratePdfAndShareUseCase>(),
+    ),
   );
   sl.registerFactory(
     ()=> ProductBloc(
-      productRepository: sl<ProductRepository>(),
-      saveProductUseCase: sl<CreateProductUsecase>(),
-      deleteProductUseCase: sl<DeleteProductUseCase>(),
+      getProducts: sl<GetProductsUsecase>(),
+      createProduct: sl<CreateProductUsecase>(),
+      updateProduct: sl<UpdateProductUsecase>(),
+      deleteProduct: sl<DeleteProductUseCase>(),
     )
   );
   sl.registerFactory(
     ()=> ClientBloc(
-      clientReposritory: sl<ClientRepository>(), 
-      saveClientUseCase: sl<CreateClientUsecase>(), 
+      getClients: sl<GetClientsUsecase>(),
+      createClient: sl<CreateClientUsecase>(),
+      updateClient: sl<UpdateClientUsecase>(),
+      deleteClient: sl<DeleteClientUsecase>(),
       )
   );
 

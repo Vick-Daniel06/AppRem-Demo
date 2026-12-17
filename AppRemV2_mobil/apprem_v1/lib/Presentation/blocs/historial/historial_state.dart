@@ -1,33 +1,62 @@
 import 'package:apprem_v1/Domain/entities/remission.dart';
 import 'package:equatable/equatable.dart';
 
+enum HistoryStatus {
+  initial,
+  loading,
+  loaded,
+  loadingMore,
+  loadingDetail,
+  error,
+}
+
 class HistorialState extends Equatable {
-  final List<Remission> remission;
+final HistoryStatus status;
+  final List<Remission> remissions;
   final bool hasReachedMax;
-  final bool isLoading;
-  final String? error;
+  final Remission? selectedRemission;
+  final String? errorMessage;
 
   const HistorialState({
-    this.remission = const [],
+    this.status = HistoryStatus.initial,
+    this.remissions = const [],
     this.hasReachedMax = false,
-    this.isLoading = false,
-    this.error,
+    this.selectedRemission,
+    this.errorMessage,
   });
 
-  HistorialState copyWith({
-    List<Remission>? remission,
+  bool get isLoadingInitial =>
+      status == HistoryStatus.loading && remissions.isEmpty;
+
+  bool get isLoadingMore => status == HistoryStatus.loadingMore;
+
+
+ HistorialState copyWith({
+    HistoryStatus? status,
+    List<Remission>? remissions,
     bool? hasReachedMax,
-    bool? isLoading,
-    String? error,
+    Remission? selectedRemission,
+    bool clearSelectedRemission = false,
+    String? exportingRemissionId,
+    String? errorMessage,
   }) {
     return HistorialState(
-      remission: remission ?? this.remission,
+      status: status ?? this.status,
+      remissions: remissions ?? this.remissions,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-      isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
+      selectedRemission: clearSelectedRemission
+          ? null
+          : (selectedRemission ?? this.selectedRemission),
+      errorMessage: errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [remission, hasReachedMax, isLoading, error];
+  List<Object?> get props => [
+        status,
+        remissions,
+        hasReachedMax,
+        selectedRemission,
+        errorMessage,
+      ];
 }

@@ -2,35 +2,55 @@
 import 'package:apprem_v1/Domain/entities/client.dart';
 import 'package:equatable/equatable.dart';
 
-abstract class ClientState extends Equatable{
-  const ClientState();
-  @override
-  List<Object?> get props => [];
+enum ClientStatus {initial, loading, loaded, submitting, error}
 
-}
-
-class ClientInitial extends ClientState{}
-class ClientLoading extends ClientState{}
-class ClientLoaded extends ClientState{
+class ClientState extends Equatable{
+  final ClientStatus status;
   final List<Client> clients;
-  const ClientLoaded(this.clients);
+  final String searchQuery;
+  final Client? lastCreatedClient;
+  final String? errorMessage;
+  final String? successMessage;
+
+  const ClientState({
+    this.status = ClientStatus.initial,
+    this.clients = const [],
+    this.searchQuery = '',
+    this.lastCreatedClient,
+    this.errorMessage,
+    this.successMessage,
+  });
+
+  bool get isBusy =>
+      status == ClientStatus.loading || status == ClientStatus.submitting;
+
+  
+ ClientState copyWith({
+    ClientStatus? status,
+    List<Client>? clients,
+    String? searchQuery,
+    Client? lastCreatedClient,
+    String? errorMessage,
+    String? successMessage,
+  }) {
+    return ClientState(
+      status: status ?? this.status,
+      clients: clients ?? this.clients,
+      searchQuery: searchQuery ?? this.searchQuery,
+      lastCreatedClient: lastCreatedClient,
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    );
+  }
 
   @override
-  List<Object?>get props => [clients];
-}
+  List<Object?> get props => [
+        status,
+        clients,
+        searchQuery,
+        lastCreatedClient,
+        errorMessage,
+        successMessage,
+      ];
 
-class ClientOperationSuccess extends ClientState{
-  final String message;
-  const ClientOperationSuccess(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-class ClientError extends ClientState{
-  final String message;
-  const ClientError(this.message);
-
-  @override
-  List<Object?> get props => [message];
 }

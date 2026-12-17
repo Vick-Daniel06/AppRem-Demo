@@ -1,12 +1,12 @@
 
 import 'dart:io';
 
-import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_event.dart';
-import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_state.dart';
+import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_event.dart';
+import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_state.dart';
 import 'package:apprem_v1/Presentation/routers/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_bloc.dart';
+import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
