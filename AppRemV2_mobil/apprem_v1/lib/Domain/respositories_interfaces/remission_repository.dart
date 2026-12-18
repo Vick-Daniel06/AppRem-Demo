@@ -12,5 +12,9 @@ abstract class RemissionRepository {
   });
   Future<Result<Remission?>> getRemissionById(String id);
   Future<Result<int>> getNextFolio();
-
+  Future<Result<List<Remission>>> searchRemissions({
+    required String query,
+    int limit = 20,
+    int offset = 0,
+  });
 }

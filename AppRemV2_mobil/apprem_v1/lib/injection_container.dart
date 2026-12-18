@@ -35,6 +35,7 @@ import 'package:apprem_v1/Domain/usecases/remission/generate_remission_pdf_useca
 import 'package:apprem_v1/Domain/usecases/remission/get_folio_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_historial_remission_use_case.dart';
 import 'package:apprem_v1/Domain/usecases/remission/get_remission_by_id_use_case.dart';
+import 'package:apprem_v1/Domain/usecases/remission/search_remissions_usecase.dart';
 import 'package:apprem_v1/Presentation/blocs/clients/client_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/historial/historial_bloc.dart';
@@ -181,7 +182,7 @@ Future<void> init() async{
   sl.registerLazySingleton(()=> GeneratePdfAndShareUseCase(sl<PdfServices>()));
   sl.registerLazySingleton(()=> GetRemissionByIdUseCase(sl<RemissionRepository>()));
   sl.registerLazySingleton(()=> GenerateRemissionPdfUsecase(sl<PdfServices>()));
-
+  sl.registerLazySingleton(()=> SearchRemissionsUseCase(sl<RemissionRepository>()));
 
  //External services
   // Registra el contrato de la cámara apuntando a su implementación nativa
@@ -209,6 +210,7 @@ Future<void> init() async{
     () => HistorialBloc(
       getRemissionsHistory: sl<GetHistorialRemissionUseCase>(),
       getRemissionById: sl<GetRemissionByIdUseCase>(),
+      searchRemissions: sl<SearchRemissionsUseCase>(),
       ),
   );
   sl.registerFactory(

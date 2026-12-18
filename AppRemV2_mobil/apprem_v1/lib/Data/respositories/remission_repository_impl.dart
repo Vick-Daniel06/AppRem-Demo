@@ -58,5 +58,27 @@ class RemissionRepositoryImpl implements RemissionRepository {
       return Failure('Error al generar el siguiente folio: $e');
     }
   }
+  @override
+  Future<Result<List<domain.Remission>>> searchRemissions({
+    required String query,
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    try {
+      final rows = await _localDataSource.searchRemissions(
+        query: query,
+        limit: limit,
+        offset: offset,
+      );
+
+      final remissions = rows
+          .map((row) => RemissionMapper.toEntity(row.remission, row.details))
+          .toList();
+
+      return Success(remissions);
+    } catch (e) {
+      return Failure('Error al buscar remisiones: $e');
+    }
+  }
 
 }
