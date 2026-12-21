@@ -38,7 +38,7 @@ class GeneratePdfAndShareUseCase {
     if(pdfResult is Failure<Uint8List>){
       return Failure(pdfResult.errorMessage);
     }
-    final pdfBytes = (pdfResult as Success<Uint8List>).value;
+    pdfBytes = (pdfResult as Success<Uint8List>).value;
     }
     final safeFolio = remission.folio
         .trim()

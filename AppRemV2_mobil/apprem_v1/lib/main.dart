@@ -1,5 +1,8 @@
 
+import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
+import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'injection_container.dart' as di;
 import 'package:apprem_v1/Presentation/routers/app_router.dart';
 
@@ -17,15 +20,19 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   return MaterialApp.router(
-      title: 'AppRem Demo',
+   return BlocProvider<SessionBloc>(
+    create: (_)=> di.sl<SessionBloc>()..add(const InitializeSessionEvent()),
+    child: MaterialApp.router(
+      title: 'AppRemV2',
       debugShowCheckedModeBanner: false,
+      
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
+        colorSchemeSeed: const Color(0xFF1E3A5F),
       ),
-        routerConfig: AppRouter.router, //go_router
-      );
+      routerConfig: AppRouter.router,
+    ),
+   );
    
   }
 }
