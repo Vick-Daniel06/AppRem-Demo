@@ -33,7 +33,7 @@ class RemissionMapper{
     return switch(result) {
       Success(value: final remission) => remission,
       Failure(errorMessage: final msg) =>
-      throw FormatException('Error de integridad en la tabla Remissions: $e')
+      throw FormatException('Error de integridad en la tabla Remissions: $msg')
     };
   }
 

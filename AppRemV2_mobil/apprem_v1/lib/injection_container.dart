@@ -40,7 +40,7 @@ import 'package:apprem_v1/Presentation/blocs/deviceAction/device_action_bloc.dar
 import 'package:apprem_v1/Presentation/blocs/historial/historial_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/pdfGenerate/pdf_generate_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/products/product_bloc.dart';
-import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
+import 'package:apprem_v1/Presentation/blocs/remissionForm/remform_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:apprem_v1/Data/database/app_database.dart';
