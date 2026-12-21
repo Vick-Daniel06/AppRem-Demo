@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'injection_container.dart' as di;
 import 'package:apprem_v1/Presentation/routers/app_router.dart';
+import 'package:apprem_v1/Presentation/theme/app_theme.dart';
 
 void main() async {
   // Asegura que los bindings nativos de Flutter estén listos antes de inicializar dependencias
@@ -26,10 +27,7 @@ class MainApp extends StatelessWidget {
       title: 'AppRemV2',
       debugShowCheckedModeBanner: false,
       
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF1E3A5F),
-      ),
+      theme: AppTheme.lightTheme,
       routerConfig: AppRouter.router,
     ),
    );
