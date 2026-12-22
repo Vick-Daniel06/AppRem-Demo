@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:apprem_v1/Presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// Visor híbrido de imágenes (Sección 1, Regla 8 y Sección 3 — UI_DESIGN_GUIDE.md).
-/// Soporta URLs remotas (`http://`, `https://`) y rutas de archivos locales (`/data/...`),
-/// mostrando [placeholder] de forma segura si la ruta es nula, no existe o falla al cargar.
+
 class AppImageViewer extends StatelessWidget {
   final String? path;
   final BoxFit fit;

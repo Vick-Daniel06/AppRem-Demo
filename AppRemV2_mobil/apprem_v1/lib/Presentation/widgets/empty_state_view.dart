@@ -2,7 +2,6 @@ import 'package:apprem_v1/Presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Vista reutilizable para estados vacíos o búsquedas sin resultados
-/// (Sección 3 — UI_DESIGN_GUIDE.md).
 class EmptyStateView extends StatelessWidget {
   final IconData icon;
   final String title;

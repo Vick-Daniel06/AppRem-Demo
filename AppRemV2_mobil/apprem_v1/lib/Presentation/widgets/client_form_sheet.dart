@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// BottomSheet reutilizable para Crear o Editar un cliente
-/// (Sección 1, Sección 2 y Sección 3 — UI_DESIGN_GUIDE.md).
 class ClientFormSheet extends StatefulWidget {
   final Client? initialClient;
 
@@ -17,8 +16,7 @@ class ClientFormSheet extends StatefulWidget {
     this.initialClient,
   });
 
-  /// Abre el formulario modal proveyendo el [ClientBloc] activo vía `BlocProvider.value`.
-  /// Devuelve el [Client] recién creado (`lastCreatedClient`), `true` al editar, o `null` si se cancela.
+
   static Future<Object?> show(
     BuildContext context, {
     Client? initialClient,

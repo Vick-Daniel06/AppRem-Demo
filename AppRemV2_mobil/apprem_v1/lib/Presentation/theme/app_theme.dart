@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Paleta oficial de AppRem V2 (Sección 2 — UI_DESIGN_GUIDE.md).
-/// Dirección visual: Utilitario limpio de alto contraste (Azul Marino + Azul Petróleo)
-/// sobre superficies claras, optimizado para lectura en exteriores.
+
 abstract final class AppColors {
   /// Cabeceras principales (Home y tarjetas hero), folios y títulos clave.
   /// Coincide 100% con el PDF.
   static const Color navyPrimary = Color(0xFF1E3A5F);
 
-  /// Color de acción principal: CTA "Nueva Remisión", FAB `+`, ícono activo
-  /// de la barra inferior, botones primarios (`FilledButton`) y links.
+  /// Color de acción principal
   static const Color petrolAccent = Color(0xFF0E7490);
 
-  /// Fondos suaves de chips (`Unidad`/`Peso`/`Metro`), íconos en contenedores
+  /// Fondos suaves de chips, íconos en contenedores
   /// y tarjetas de acceso rápido en `SearchPage`.
   static const Color petrolLight = Color(0xFFE0F2FE);
 
@@ -53,7 +50,7 @@ abstract final class AppColors {
   static const Color dangerBg = Color(0xFFFEE2E2);
 }
 
-/// Constantes de espaciado y dimensiones táctiles (Sección 2 — UI_DESIGN_GUIDE.md).
+/// Constantes de espaciado y dimensiones táctiles 
 abstract final class AppSpacing {
   static const double screenHorizontal = 16.0;
   static const double sectionGap = 16.0;
@@ -67,8 +64,6 @@ abstract final class AppSpacing {
   static const double ctaButtonHeight = 54.0;
 }
 
-/// Utilidades tipográficas para cifras financieras, cantidades y folios.
-/// Regla Sección 2: todo monto, cantidad y folio aplica `FontFeature.tabularFigures()`.
 abstract final class AppTextStyles {
   static const List<FontFeature> tabularFigures = [
     FontFeature.tabularFigures(),
@@ -103,14 +98,13 @@ abstract final class AppTextStyles {
   );
 }
 
-/// Extensión para aplicar cifras tabulares a cualquier [TextStyle].
+/// Extensión para aplicar cifras tabulares a cualquier .
 extension TabularFiguresTextStyle on TextStyle {
   TextStyle get tabular =>
       copyWith(fontFeatures: AppTextStyles.tabularFigures);
 }
 
 /// Helper visual estandarizado para retroalimentación de validaciones y BLoCs
-/// (Sección 1, Regla 4: éxito en `successGreen`, error/validación en `dangerRed`).
 abstract final class AppFeedback {
   static void showError(
     BuildContext context,
@@ -169,7 +163,7 @@ abstract final class AppFeedback {
   }
 }
 
-/// Configuración central de Material 3 para AppRem V2.
+/// Configuración central de Material 
 abstract final class AppTheme {
   static final ThemeData lightTheme = _buildLightTheme();
 
@@ -486,7 +480,7 @@ abstract final class AppTheme {
         ),
       ),
 
-      // Divisores de 1 px en borderNeutral
+    
       dividerTheme: const DividerThemeData(
         color: AppColors.borderNeutral,
         thickness: 1,

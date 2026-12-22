@@ -8,8 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// BottomSheet reutilizable para Crear o Editar un producto
-/// (Sección 1, Sección 2 y Sección 3 — UI_DESIGN_GUIDE.md).
+
 class ProductFormSheet extends StatefulWidget {
   final Product? initialProduct;
 
@@ -18,8 +17,7 @@ class ProductFormSheet extends StatefulWidget {
     this.initialProduct,
   });
 
-  /// Abre el formulario modal proveyendo el [ProductBloc] activo vía `BlocProvider.value`.
-  /// Devuelve el [Product] recién creado (`lastCreatedProduct`), `true` al editar, o `null` si se cancela.
+
   static Future<Object?> show(
     BuildContext context, {
     Product? initialProduct,

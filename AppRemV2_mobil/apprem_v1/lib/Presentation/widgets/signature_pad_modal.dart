@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:signature/signature.dart';
 
 /// Modal de captura de firma manuscrita que ocupa ~82% del alto de pantalla
-/// bloqueando el scroll/arrastre de fondo (Sección 3 — UI_DESIGN_GUIDE.md).
+
 class SignaturePadModal extends StatefulWidget {
   final SignatureOwner owner;
   final String? title;
@@ -19,8 +19,7 @@ class SignaturePadModal extends StatefulWidget {
     this.subtitle,
   });
 
-  /// Abre el modal inferior bloqueando el arrastre de fondo para no interferir
-  /// con el trazo táctil. Devuelve los `Uint8List` PNG al aceptar o `null` si cancela.
+
   static Future<Uint8List?> show(
     BuildContext context, {
     SignatureOwner owner = SignatureOwner.client,

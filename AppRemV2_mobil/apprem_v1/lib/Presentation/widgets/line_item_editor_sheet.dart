@@ -24,8 +24,7 @@ class LineItemEditorResult {
   });
 }
 
-/// BottomSheet para agregar o editar un renglón dentro de `CreateRemissionPage`
-/// (Sección 1, Sección 2 y Sección 3 — UI_DESIGN_GUIDE.md).
+/// BottomSheet para agregar o editar un renglón 
 class LineItemEditorSheet extends StatefulWidget {
   final Product product;
   final RemissionLineDraft? existingDraft;
@@ -38,9 +37,7 @@ class LineItemEditorSheet extends StatefulWidget {
     this.dispatchToBloc = true,
   });
 
-  /// Abre el editor de partida. Si existe un [RemformBloc] activo (o se envía [remformBloc])
-  /// y [dispatchToBloc] es `true`, despacha automáticamente [AddRemissionLineEvent]
-  /// o [UpdateRemissionLineEvent] al confirmar y devuelve [LineItemEditorResult].
+
   static Future<LineItemEditorResult?> show(
     BuildContext context, {
     required Product product,

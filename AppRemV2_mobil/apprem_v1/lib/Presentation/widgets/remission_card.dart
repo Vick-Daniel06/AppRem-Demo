@@ -3,7 +3,6 @@ import 'package:apprem_v1/Presentation/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Tarjeta estándar de una nota de remisión para Home, Search e Historial
-/// (Sección 2 y Sección 3 — UI_DESIGN_GUIDE.md).
 class RemissionCard extends StatelessWidget {
   final Remission remission;
   final VoidCallback? onTap;
@@ -20,7 +19,6 @@ class RemissionCard extends StatelessWidget {
     return trimmed.startsWith('#') ? trimmed : '#$trimmed';
   }
 
-  /// Convierte siempre `creationDate.toLocal()` antes de mostrar en pantalla (Regla Sección 2).
   String _formatLocalDate(DateTime utcOrLocalDate) {
     final local = utcOrLocalDate.toLocal();
     final day = local.day.toString().padLeft(2, '0');
@@ -107,7 +105,7 @@ class RemissionCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // Fila central: Nombre del cliente (clientNameSnapshot)
+              // Fila central: Nombre del cliente 
               Row(
                 children: [
                   Expanded(

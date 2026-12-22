@@ -13,7 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Pantalla 2 — Perfil y Negocio (`AppRoutes.profile`, Tab 3).
 /// Gestiona datos de `Account` (logo y nombre de empresa), `User` (nombre y firma
-/// reutilizable del vendedor) y estado de respaldo/suscripción (Sección 4 — UI_DESIGN_GUIDE.md).
+/// reutilizable del vendedor) y estado de respaldo/suscripción
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -405,7 +405,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SessionBloc, SessionState>(
-      // Regla 5 (Sección 1 — UI_DESIGN_GUIDE.md): evitar repetir SnackBars en SessionState
+
       listenWhen: (prev, curr) =>
           prev.errorMessage != curr.errorMessage ||
           prev.successMessage != curr.successMessage,
@@ -844,9 +844,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
               const SizedBox(height: AppSpacing.sectionGap),
 
-              // ===============================================================
-              // TARJETA 3: RESPALDO EN LA NUBE Y SUSCRIPCIÓN (Promote / RevenueCat)
-              // ===============================================================
+
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -911,7 +909,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),
 
-                      // Correo vinculado (solo lectura) si existe user.email
+
                       if (hasEmail) ...[
                         const SizedBox(height: 12),
                         Container(
@@ -968,7 +966,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
                       const SizedBox(height: 16),
 
-                      // Botón destacado en petrolAccent
+                    
                       FilledButton.icon(
                         onPressed: isBusy ? null : _showCloudSyncInfoDialog,
                         icon: const Icon(
