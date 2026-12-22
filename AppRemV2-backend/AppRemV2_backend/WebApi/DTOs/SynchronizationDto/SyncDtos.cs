@@ -43,8 +43,8 @@ namespace WebApi.DTOs.SynchronizationDto
         [Required] string ClientNameSnapshot,
         [Required] decimal TotalAmount,
         //URL Azure
-        [Required] string ClientSignaturePath,
-        [Required] string UserSignaturePath,
+        string? ClientSignaturePath,
+        string? UserSignaturePath,
         string? CompanyPhotoPath,
         string? FotoEvidenciaPath,
         [Required] DateTime UpdatedAt,

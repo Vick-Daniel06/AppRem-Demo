@@ -17,7 +17,7 @@ namespace AppRem.Domain.Entities.Operational
         public string CompanyNameSnapshot { get; private set; } = string.Empty;
         public string ClientNameSnapshot { get; private set; } = string.Empty;
         public decimal TotalAmount { get; private set; }
-        public string ClientSignaturePath { get; private set; } = string.Empty;
+        public string? ClientSignaturePath { get; private set; } = string.Empty;
         public string? UserSignaturePath { get; private set; }
         public string? CompanyPhotoPath { get; private set; }
         public string? FotoEvidenciaPath { get; private set; }
@@ -32,7 +32,7 @@ namespace AppRem.Domain.Entities.Operational
 
         private Remission(Guid remissionId, Guid clientId, Guid accountId, string folio,
                           DateTime creationDate, string companyNameSnapshot, string clientNameSnapshot,
-                          string clientSignaturePath, string? userSignaturePath, string? companyPhotoPath,
+                          string? clientSignaturePath, string? userSignaturePath, string? companyPhotoPath,
                           string? fotoEvidenciaPath, DateTime updatedAt)
         {
             RemissionId = remissionId;
@@ -53,7 +53,7 @@ namespace AppRem.Domain.Entities.Operational
 
         public static Result<Remission> Create(Guid remissionId, Guid clientId, Guid accountId, string folio,
                                                DateTime creationDate, string companyNameSnapshot,
-                                               string clientNameSnapshot, string clientSignaturePath,
+                                               string clientNameSnapshot, string? clientSignaturePath,
                                                string? userSignaturePath, string? companyPhotoPath,
                                                string? fotoEvidenciaPath, DateTime updatedAt)
         {
