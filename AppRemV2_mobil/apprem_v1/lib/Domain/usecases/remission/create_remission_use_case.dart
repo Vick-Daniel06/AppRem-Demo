@@ -36,8 +36,8 @@ class CreateRemissionUseCase {
     required Account account,
     required Client client,
     required List<RemissionLineInput> lines,
-    required String clientSignaturePath,
-    required String userSignaturePath,
+    String? clientSignaturePath,
+    String? userSignaturePath,
     String? fotoEvidenciaPath,
     String? companyNameOverride,
   }) async {
@@ -61,15 +61,15 @@ class CreateRemissionUseCase {
     }
 
     // Validate signatures
-    final cleanClientSig = clientSignaturePath.trim();
-    if (cleanClientSig.isEmpty || !_allowedImageExt.hasMatch(cleanClientSig)) {
+    final cleanClientSig = clientSignaturePath?.trim();
+    if (cleanClientSig == null || !_allowedImageExt.hasMatch(cleanClientSig)) {
       return const Failure(
         'La firma del cliente es obligatoria y debe ser una imagen PNG o JPG.',
       );
     }
 
-    final cleanUserSig = userSignaturePath.trim();
-    if (cleanUserSig.isEmpty || !_allowedImageExt.hasMatch(cleanUserSig)) {
+    final cleanUserSig = userSignaturePath?.trim();
+    if (cleanUserSig == null || !_allowedImageExt.hasMatch(cleanUserSig)) {
       return const Failure(
         'La firma del vendedor es obligatoria y debe ser una imagen PNG o JPG.',
       );

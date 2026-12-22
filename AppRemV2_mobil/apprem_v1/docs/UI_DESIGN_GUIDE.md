@@ -94,7 +94,6 @@ Construir estos componentes **antes** que las pantallas evita duplicar código y
      * A la derecha: botón discreto con ícono de lápiz (`Icons.edit_outlined`) que navega a `context.go(AppRoutes.profile)`.
   2. **Tarjeta flotante de acción principal:**
      * Botón ancho destacado en `petrolAccent` (`54 px` alto): **"+ Nueva Remisión"** → navega a `context.go(AppRoutes.createRemission)`.
-     * Debajo (compacto): aviso ámbar **solo si falta la firma del vendedor** (`user.userSignatureUrl == null`), tocable para ir a `ProfilePage` a configurarla.
   3. **Sección "Últimas remisiones":**
      * Encabezado de fila: título *"Recientes"* a la izquierda + botón de texto *"Ver todas"* a la derecha → `context.go(AppRoutes.remissionsHistory)`.
      * Lista vertical con `RefreshIndicator` (`LoadHistoryEvent(isRefresh: true)`) mostrando **máximo 10 elementos** (`state.remissions.take(10).toList()`) usando `RemissionCard`.

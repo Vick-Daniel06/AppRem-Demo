@@ -62,13 +62,15 @@ static const PdfColor _primaryColor = PdfColor.fromInt(0xFF1E3A5F);
             _buildDetailsTable(remission.details),
             pw.SizedBox(height: 12),
             _buildTotalBox(remission.totalAmount),
-            pw.SizedBox(height: 28),
-            _buildSignaturesSection(
-              userSignature: userSignature,
-              clientSignature: clientSignature,
-              sellerName: sellerName,
-              clientName: remission.clientNameSnapshot,
+            if (userSignature != null || clientSignature != null) ...[
+          pw.SizedBox(height: 28),
+          _buildSignaturesSection(
+          userSignature: userSignature,
+           clientSignature: clientSignature,
+        sellerName: sellerName,
+          clientName: remission.clientNameSnapshot,
             ),
+            ],
             if (evidencePhoto != null) ...[
               pw.SizedBox(height: 24),
               _buildEvidenceSection(evidencePhoto),
@@ -423,30 +425,33 @@ static const PdfColor _primaryColor = PdfColor.fromInt(0xFF1E3A5F);
     );
   }
 
-  pw.Widget _buildSignaturesSection({
-    pw.ImageProvider? userSignature,
-    pw.ImageProvider? clientSignature,
-    String? sellerName,
-    required String clientName,
-  }) {
-    return pw.Row(
-      mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: pw.CrossAxisAlignment.end,
-      children: [
+pw.Widget _buildSignaturesSection({
+  pw.ImageProvider? userSignature,
+  pw.ImageProvider? clientSignature,
+  String? sellerName,
+  required String clientName,
+}) {
+  return pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
+    crossAxisAlignment: pw.CrossAxisAlignment.end,
+    children: [
+      if (userSignature != null)
         _buildSingleSignatureBlock(
           title: 'Firma del Vendedor',
           subtitle: sellerName,
           signature: userSignature,
         ),
+      if (userSignature != null && clientSignature != null)
         pw.SizedBox(width: 28),
+      if (clientSignature != null)
         _buildSingleSignatureBlock(
           title: 'Firma de Conformidad (Cliente)',
           subtitle: clientName,
           signature: clientSignature,
         ),
-      ],
-    );
-  }
+    ],
+  );
+}
 
   pw.Widget _buildSingleSignatureBlock({
     required String title,

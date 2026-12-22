@@ -12,8 +12,8 @@ class Remission extends Equatable {
   final String companyNameSnapshot;
   final String clientNameSnapshot;
   final double totalAmount;
-  final String clientSignaturePath;
-  final String userSignaturePath;
+  final String? clientSignaturePath;
+  final String? userSignaturePath;
   final String? companyPhotoPath;
   final String? fotoEvidenciaPath;
   final DateTime updatedAt;
@@ -31,8 +31,8 @@ class Remission extends Equatable {
     required this.companyNameSnapshot,
     required this.clientNameSnapshot,
     required this.totalAmount,
-    required this.clientSignaturePath,
-    required this.userSignaturePath,
+    this.clientSignaturePath,
+    this.userSignaturePath,
     this.companyPhotoPath,
     this.fotoEvidenciaPath,
     required this.updatedAt,
@@ -49,8 +49,8 @@ class Remission extends Equatable {
     DateTime? creationDate,
     required String companyNameSnapshot,
     required String clientNameSnapshot,
-    required String clientSignaturePath,
-    required String userSignaturePath,
+    String? clientSignaturePath,
+    String? userSignaturePath,
     String? companyPhotoPath,
     String? fotoEvidenciaPath,
     DateTime? updatedAt,
@@ -69,12 +69,8 @@ final effectiveId = id ?? const Uuid().v7();
     if (clientNameSnapshot.trim().isEmpty) {
       return const Failure('El nombre del cliente es obligatorio.');
     }
-    if (clientSignaturePath.trim().isEmpty) {
-      return const Failure('La firma del cliente es obligatoria.');
-    }
-    if (userSignaturePath.trim().isEmpty) {
-      return const Failure('La firma del vendedor es obligatoria.');
-    }
+
+
     if (details.isEmpty) {
       return const Failure('La remisión debe tener al menos un detalle.');
     }

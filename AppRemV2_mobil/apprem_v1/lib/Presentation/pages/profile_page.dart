@@ -699,7 +699,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           const Expanded(
                             child: Text(
-                              'Firma del vendedor',
+                              'Firma del vendedor(Opcional)',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,

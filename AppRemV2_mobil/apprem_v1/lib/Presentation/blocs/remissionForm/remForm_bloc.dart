@@ -262,33 +262,14 @@ final GetClientsUsecase _getClients;
       return;
     }
 
-    final clientSig = event.clientSignaturePath?.trim() ?? '';
-    if (clientSig.isEmpty) {
-      emit(state.copyWith(
-        status: RemissionFormStatus.error,
-        errorMessage: 'La firma del cliente es obligatoria.',
-      ));
-      return;
-    }
-
-    final userSig = event.userSignaturePath?.trim() ?? '';
-    if (userSig.isEmpty) {
-      emit(state.copyWith(
-        status: RemissionFormStatus.error,
-        errorMessage:
-            'La firma del vendedor es obligatoria. Configúrala en tu perfil o fírmala aquí.',
-      ));
-      return;
-    }
-
     emit(state.copyWith(status: RemissionFormStatus.submitting));
 
     final result = await _createRemission(
       account: event.account,
       client: client,
       lines: state.lines.map((draft) => draft.toInput()).toList(),
-      clientSignaturePath: clientSig,
-      userSignaturePath: userSig,
+      clientSignaturePath:event.clientSignaturePath,
+      userSignaturePath: event.userSignaturePath,
       fotoEvidenciaPath: event.fotoEvidenciaPath,
       companyNameOverride: event.companyNameOverride,
     );
