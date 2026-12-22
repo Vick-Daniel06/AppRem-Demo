@@ -14,6 +14,7 @@ import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_state.dart';
+import 'package:apprem_v1/Presentation/pages/profile_page.dart';
 import 'package:apprem_v1/injection_container.dart' as di;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -206,11 +207,7 @@ class AppRouter {
                 path: AppRoutes.profile,
                 name: 'profile',
                 // Usa directamente el SessionBloc global provisto en main.dart
-                builder: (context, state) => const _PlaceholderPage(
-                  // TODO: Reemplazar por const ProfilePage()
-                  title: 'Perfil y Negocio',
-                  subtitle: 'Nombre empresa, logo, vendedor, firma fija y suscripción',
-                ),
+                builder: (context, state) => const ProfilePage(),
               ),
             ],
           ),
