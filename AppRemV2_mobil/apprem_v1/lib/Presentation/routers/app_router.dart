@@ -14,6 +14,9 @@ import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_state.dart';
+import 'package:apprem_v1/Presentation/pages/clients_page.dart';
+import 'package:apprem_v1/Presentation/pages/home_page.dart';
+import 'package:apprem_v1/Presentation/pages/products_page.dart';
 import 'package:apprem_v1/Presentation/pages/profile_page.dart';
 import 'package:apprem_v1/injection_container.dart' as di;
 import 'package:flutter/material.dart';
@@ -80,11 +83,7 @@ class AppRouter {
                 builder: (context, state) => BlocProvider<HistorialBloc>(
                   create: (_) =>
                       di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
-                  // TODO: Reemplazar por const HomePage()
-                  child: const _PlaceholderPage(
-                    title: 'Inicio (Home)',
-                    subtitle: 'Resumen de cuenta + botón Crear + últimas 10 remisiones',
-                  ),
+                  child: const HomePage(),
                 ),
               ),
             ],
@@ -156,11 +155,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<ClientBloc>(
                       create: (_) =>
                           di.sl<ClientBloc>()..add(const LoadClientsEvent()),
-                      // TODO: Reemplazar por const ClientsPage()
-                      child: const _PlaceholderPage(
-                        title: 'Clientes',
-                        subtitle: 'Listado, búsqueda local, alta, edición y Soft Delete',
-                      ),
+                      child: const ClientsPage(),
                     ),
                   ),
 
@@ -171,11 +166,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<ProductBloc>(
                       create: (_) =>
                           di.sl<ProductBloc>()..add(const LoadProductsEvent()),
-                      // TODO: Reemplazar por const ProductsPage()
-                      child: const _PlaceholderPage(
-                        title: 'Productos',
-                        subtitle: 'Listado, búsqueda local, Unidad/Peso/Metro y Soft Delete',
-                      ),
+                      child: const ProductsPage(),
                     ),
                   ),
 
