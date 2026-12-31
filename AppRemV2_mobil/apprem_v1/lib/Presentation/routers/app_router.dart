@@ -142,7 +142,7 @@ class AppRouter {
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
                     ),
                   ],
-                  //child: const SearchPage(),
+                  child: const SearchPage(),
                 ),
                 routes: [
                   // PÁGINA 5: HISTORIAL / CATÁLOGO DE CLIENTES
@@ -174,7 +174,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<HistorialBloc>(
                       create: (_) =>
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
-                      //child: const RemissionsHistoryPage(),
+                      child: const RemissionsHistoryPage(),
                     ),
                   ),
                 ],
