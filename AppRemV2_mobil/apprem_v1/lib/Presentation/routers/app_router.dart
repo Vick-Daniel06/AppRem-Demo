@@ -18,6 +18,8 @@ import 'package:apprem_v1/Presentation/pages/clients_page.dart';
 import 'package:apprem_v1/Presentation/pages/home_page.dart';
 import 'package:apprem_v1/Presentation/pages/products_page.dart';
 import 'package:apprem_v1/Presentation/pages/profile_page.dart';
+import 'package:apprem_v1/Presentation/pages/remissions_history_page.dart';
+import 'package:apprem_v1/Presentation/pages/search_page.dart';
 import 'package:apprem_v1/injection_container.dart' as di;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -140,12 +142,7 @@ class AppRouter {
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
                     ),
                   ],
-                  // TODO: Reemplazar por const SearchPage()
-                  child: const _PlaceholderPage(
-                    title: 'Buscar',
-                    subtitle: 'Buscador global + accesos a Clientes, Productos y Remisiones',
-                    showCatalogShortcuts: true,
-                  ),
+                  //child: const SearchPage(),
                 ),
                 routes: [
                   // PÁGINA 5: HISTORIAL / CATÁLOGO DE CLIENTES
@@ -177,11 +174,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<HistorialBloc>(
                       create: (_) =>
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
-                      // TODO: Reemplazar por const RemissionsHistoryPage()
-                      child: const _PlaceholderPage(
-                        title: 'Todas las Remisiones',
-                        subtitle: 'Historial completo con búsqueda y scroll infinito',
-                      ),
+                      //child: const RemissionsHistoryPage(),
                     ),
                   ),
                 ],
@@ -367,12 +360,10 @@ class _MainShellScaffold extends StatelessWidget {
 class _PlaceholderPage extends StatelessWidget {
   final String title;
   final String subtitle;
-  final bool showCatalogShortcuts;
 
   const _PlaceholderPage({
     required this.title,
     required this.subtitle,
-    this.showCatalogShortcuts = false,
   });
 
   @override
@@ -382,34 +373,7 @@ class _PlaceholderPage extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(subtitle, textAlign: TextAlign.center),
-              if (showCatalogShortcuts) ...[
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.clients),
-                      child: const Text('Clientes'),
-                    ),
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.products),
-                      child: const Text('Productos'),
-                    ),
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.remissionsHistory),
-                      child: const Text('Remisiones'),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+          child: Text(subtitle, textAlign: TextAlign.center),
         ),
       ),
     );
