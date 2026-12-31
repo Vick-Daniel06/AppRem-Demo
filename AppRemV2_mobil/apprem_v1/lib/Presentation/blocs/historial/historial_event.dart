@@ -29,3 +29,11 @@ final class LoadRemissionDetailEvent extends HistorialEvent{
 final class ClearSelectedRemissionEvent extends HistorialEvent{
   const ClearSelectedRemissionEvent();
 }
+//Filter the historial with the client name and the folio
+final class SearchHisotryEvent extends HistorialEvent{
+  final String query;
+  const SearchHisotryEvent(this.query);
+
+  @override
+  List<Object?>get props => [query];
+}

@@ -21,6 +21,11 @@ abstract class RemissionLocalDataSource {
   Future<List<RemissionWithDetailsRow>> getPaginatedHistory({required int limit, required int offset});
   Future<RemissionWithDetailsRow?> getRemissionById(String id);
   Future<int>getTheNextFolio();
+  Future<List<RemissionWithDetailsRow>> searchRemissions({
+    required String query,
+    required int limit,
+    required int offset,
+  });
   //Sync operations(push, pull)
   Future<List<RemissionWithDetailsRow>>getPendingSyncItems({int? limit});
   Future<void>markAsSynchronized(List<String> remissionIds);
@@ -73,6 +78,33 @@ class RemissionLocalDataSourceImpl implements RemissionLocalDataSource{
     final row = await query.getSingleOrNull();
     final currentMax = row?.read(maxFolioExp) ?? 0;
     return currentMax + 1;
+  }
+@override
+  Future<List<RemissionWithDetailsRow>> searchRemissions({
+    required String query,
+    required int limit,
+    required int offset,
+  }) async {
+    final cleanQuery = query.trim().toLowerCase();
+
+    final selectQuery = _database.select(_database.remissions)
+      ..where(
+        (t) =>
+            t.folio.lower().contains(cleanQuery) |
+            t.clientNameSnapshot.lower().contains(cleanQuery),
+      )
+      ..orderBy([
+        (t) => OrderingTerm(
+              expression: t.creationDate,
+              mode: OrderingMode.desc,
+            ),
+      ])
+      ..limit(limit, offset: offset);
+
+    final remissionRows = await selectQuery.get();
+    if (remissionRows.isEmpty) return [];
+
+    return await _attachLinesInBatch(remissionRows);
   }
   //Push, get all remisison with isSynced == false
   @override

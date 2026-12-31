@@ -16,6 +16,7 @@ final HistoryStatus status;
   final bool hasReachedMax;
   final Remission? selectedRemission;
   final String? errorMessage;
+  final String searchQuery;
 
   const HistorialState({
     this.status = HistoryStatus.initial,
@@ -23,6 +24,7 @@ final HistoryStatus status;
     this.hasReachedMax = false,
     this.selectedRemission,
     this.errorMessage,
+    this.searchQuery = '',
   });
 
   bool get isLoadingInitial =>
@@ -39,6 +41,7 @@ final HistoryStatus status;
     bool clearSelectedRemission = false,
     String? exportingRemissionId,
     String? errorMessage,
+    String? searchQuery,
   }) {
     return HistorialState(
       status: status ?? this.status,
@@ -48,6 +51,7 @@ final HistoryStatus status;
           ? null
           : (selectedRemission ?? this.selectedRemission),
       errorMessage: errorMessage,
+      searchQuery: searchQuery ?? this.searchQuery,
     );
   }
 
@@ -58,5 +62,6 @@ final HistoryStatus status;
         hasReachedMax,
         selectedRemission,
         errorMessage,
+        searchQuery,
       ];
 }
