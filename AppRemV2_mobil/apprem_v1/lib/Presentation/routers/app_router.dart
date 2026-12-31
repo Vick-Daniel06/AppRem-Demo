@@ -16,6 +16,7 @@ import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_state.dart';
 import 'package:apprem_v1/Presentation/pages/clients_page.dart';
 import 'package:apprem_v1/Presentation/pages/home_page.dart';
+import 'package:apprem_v1/Presentation/pages/pdf_preview_page.dart';
 import 'package:apprem_v1/Presentation/pages/products_page.dart';
 import 'package:apprem_v1/Presentation/pages/profile_page.dart';
 import 'package:apprem_v1/Presentation/pages/remissions_history_page.dart';
@@ -238,11 +239,7 @@ class AppRouter {
                 },
               ),
             ],
-            // TODO: Reemplazar por PdfPreviewPage(args: args)
-            child: const _PlaceholderPage(
-              title: 'Vista Previa PDF',
-              subtitle: 'Previsualización del comprobante y botón Compartir',
-            ),
+            child: PdfPreviewPage(args: args),
           );
         },
       ),
