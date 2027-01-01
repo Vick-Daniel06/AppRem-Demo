@@ -3,6 +3,7 @@ import 'package:apprem_v1/Data/datasources/detail_line_data_source.dart';
 import 'package:apprem_v1/Data/datasources/user_local_data_source.dart';
 import 'package:apprem_v1/Data/respositories/account_repository_impl.dart';
 import 'package:apprem_v1/Data/respositories/user_repository_impl.dart';
+import 'package:apprem_v1/Data/security/integrity_signer.dart';
 import 'package:apprem_v1/Data/services/camera_service_impl.dart';
 import 'package:apprem_v1/Data/services/pdf_service_impl.dart';
 import 'package:apprem_v1/Data/services/signature_service_impl.dart';
@@ -92,6 +93,10 @@ Future<void> init() async{
       sl<DetailLineDataSource>(),
     ),
   );
+  //Local security 
+  final integritySigner = IntegritySigner();
+  await integritySigner.initialize();
+  sl.registerSingleton<IntegritySigner>(integritySigner);
 
   //repositories
   sl.registerLazySingleton<AccountRepository>(
@@ -120,7 +125,8 @@ Future<void> init() async{
 
   sl.registerLazySingleton<RemissionRepository>(
     () => RemissionRepositoryImpl(
-      localDataSource: sl<RemissionLocalDataSource>(),
+      sl<RemissionLocalDataSource>(),
+      sl<IntegritySigner>(),
     ),
   );
 

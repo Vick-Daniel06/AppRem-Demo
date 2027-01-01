@@ -29,15 +29,16 @@ class RemissionMapper{
       isSynced: driftRemission.isSynced,
       details: domainDetails,
       hmacSignature: driftRemission.hmacSignature,
+
     );
     return switch(result) {
       Success(value: final remission) => remission,
       Failure(errorMessage: final msg) =>
-      throw FormatException('Error de integridad en la tabla Remissions: $e')
+      throw FormatException('Error de integridad en la tabla Remissions: $msg')
     };
   }
 
-  static db.RemissionsCompanion toCompanion(domain.Remission entity){
+  static db.RemissionsCompanion toCompanion(domain.Remission entity, {String? hmacSignatureOverride}){
     return db.RemissionsCompanion(
       id: Value(entity.id),
       clientId: Value(entity.clientId),
@@ -53,7 +54,7 @@ class RemissionMapper{
       fotoEvidenciaPath: Value(entity.fotoEvidenciaPath),
       updatedAt: Value(entity.updatedAt),
       isSynced: Value(entity.isSynced),
-      hmacSignature: Value(entity.hmacSignature),
+      hmacSignature: Value(hmacSignatureOverride ?? entity.hmacSignature),
     );
   }
 

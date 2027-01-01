@@ -28,7 +28,7 @@ class DetailLineMapper{
     };
   }
   //Domain entity to Drift companion
-  static db.DetailLinesCompanion toCompanion(domain.DetailLine entity){
+  static db.DetailLinesCompanion toCompanion(domain.DetailLine entity, {String? hmacSignatureOverride}){
     return db.DetailLinesCompanion(
       id: Value(entity.id),
       remissionId: Value(entity.remissionId),
@@ -41,7 +41,7 @@ class DetailLineMapper{
       subTotal: Value(entity.subTotal),
       description: Value(entity.description),
       isSynced: Value(entity.isSynced),
-      hmacSignature: Value(entity.hmacSignature),
+      hmacSignature: Value(hmacSignatureOverride ?? entity.hmacSignature),
     );
   }
 }

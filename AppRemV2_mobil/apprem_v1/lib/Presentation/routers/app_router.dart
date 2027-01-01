@@ -10,9 +10,18 @@ import 'package:apprem_v1/Presentation/blocs/products/product_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/products/products_event.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/remissionForm/remForm_event.dart';
+
 import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_state.dart';
+import 'package:apprem_v1/Presentation/pages/clients_page.dart';
+import 'package:apprem_v1/Presentation/pages/create_remission_page.dart';
+import 'package:apprem_v1/Presentation/pages/home_page.dart';
+import 'package:apprem_v1/Presentation/pages/pdf_preview_page.dart';
+import 'package:apprem_v1/Presentation/pages/products_page.dart';
+import 'package:apprem_v1/Presentation/pages/profile_page.dart';
+import 'package:apprem_v1/Presentation/pages/remissions_history_page.dart';
+import 'package:apprem_v1/Presentation/pages/search_page.dart';
 import 'package:apprem_v1/injection_container.dart' as di;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -78,11 +87,7 @@ class AppRouter {
                 builder: (context, state) => BlocProvider<HistorialBloc>(
                   create: (_) =>
                       di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
-                  // TODO: Reemplazar por const HomePage()
-                  child: const _PlaceholderPage(
-                    title: 'Inicio (Home)',
-                    subtitle: 'Resumen de cuenta + botón Crear + últimas 10 remisiones',
-                  ),
+                  child: const HomePage(),
                 ),
               ),
             ],
@@ -106,11 +111,7 @@ class AppRouter {
                       create: (_) => di.sl<DeviceActionBloc>(),
                     ),
                   ],
-                  // TODO: Reemplazar por const CreateRemissionPage()
-                  child: const _PlaceholderPage(
-                    title: 'Crear Remisión',
-                    subtitle: 'Cliente, productos, foto de evidencia y firmas',
-                  ),
+                  child: const CreateRemissionPage(),
                 ),
               ),
             ],
@@ -139,12 +140,7 @@ class AppRouter {
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
                     ),
                   ],
-                  // TODO: Reemplazar por const SearchPage()
-                  child: const _PlaceholderPage(
-                    title: 'Buscar',
-                    subtitle: 'Buscador global + accesos a Clientes, Productos y Remisiones',
-                    showCatalogShortcuts: true,
-                  ),
+                  child: const SearchPage(),
                 ),
                 routes: [
                   // PÁGINA 5: HISTORIAL / CATÁLOGO DE CLIENTES
@@ -154,11 +150,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<ClientBloc>(
                       create: (_) =>
                           di.sl<ClientBloc>()..add(const LoadClientsEvent()),
-                      // TODO: Reemplazar por const ClientsPage()
-                      child: const _PlaceholderPage(
-                        title: 'Clientes',
-                        subtitle: 'Listado, búsqueda local, alta, edición y Soft Delete',
-                      ),
+                      child: const ClientsPage(),
                     ),
                   ),
 
@@ -169,11 +161,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<ProductBloc>(
                       create: (_) =>
                           di.sl<ProductBloc>()..add(const LoadProductsEvent()),
-                      // TODO: Reemplazar por const ProductsPage()
-                      child: const _PlaceholderPage(
-                        title: 'Productos',
-                        subtitle: 'Listado, búsqueda local, Unidad/Peso/Metro y Soft Delete',
-                      ),
+                      child: const ProductsPage(),
                     ),
                   ),
 
@@ -184,11 +172,7 @@ class AppRouter {
                     builder: (context, state) => BlocProvider<HistorialBloc>(
                       create: (_) =>
                           di.sl<HistorialBloc>()..add(const LoadHistoryEvent()),
-                      // TODO: Reemplazar por const RemissionsHistoryPage()
-                      child: const _PlaceholderPage(
-                        title: 'Todas las Remisiones',
-                        subtitle: 'Historial completo con búsqueda y scroll infinito',
-                      ),
+                      child: const RemissionsHistoryPage(),
                     ),
                   ),
                 ],
@@ -205,11 +189,7 @@ class AppRouter {
                 path: AppRoutes.profile,
                 name: 'profile',
                 // Usa directamente el SessionBloc global provisto en main.dart
-                builder: (context, state) => const _PlaceholderPage(
-                  // TODO: Reemplazar por const ProfilePage()
-                  title: 'Perfil y Negocio',
-                  subtitle: 'Nombre empresa, logo, vendedor, firma fija y suscripción',
-                ),
+                builder: (context, state) => const ProfilePage(),
               ),
             ],
           ),
@@ -256,11 +236,7 @@ class AppRouter {
                 },
               ),
             ],
-            // TODO: Reemplazar por PdfPreviewPage(args: args)
-            child: const _PlaceholderPage(
-              title: 'Vista Previa PDF',
-              subtitle: 'Previsualización del comprobante y botón Compartir',
-            ),
+            child: PdfPreviewPage(args: args),
           );
         },
       ),
@@ -367,62 +343,6 @@ class _MainShellScaffold extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-// =============================================================================
-// PLACEHOLDER TEMPORAL (Eliminar al terminar las pantallas reales)
-// =============================================================================
-
-class _PlaceholderPage extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final bool showCatalogShortcuts;
-
-  const _PlaceholderPage({
-    required this.title,
-    required this.subtitle,
-    this.showCatalogShortcuts = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(subtitle, textAlign: TextAlign.center),
-              if (showCatalogShortcuts) ...[
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.clients),
-                      child: const Text('Clientes'),
-                    ),
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.products),
-                      child: const Text('Productos'),
-                    ),
-                    FilledButton.tonal(
-                      onPressed: () => context.go(AppRoutes.remissionsHistory),
-                      child: const Text('Remisiones'),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

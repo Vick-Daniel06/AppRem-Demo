@@ -85,8 +85,8 @@ final class SubmitRemissionEvent extends RemformEvent {
 
   const SubmitRemissionEvent({
     required this.account,
-    required this.clientSignaturePath,
-    required this.userSignaturePath,
+    this.clientSignaturePath,
+    this.userSignaturePath,
     this.fotoEvidenciaPath,
     this.companyNameOverride,
   });

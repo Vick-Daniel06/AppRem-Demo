@@ -12,8 +12,8 @@ class Remission extends Equatable {
   final String companyNameSnapshot;
   final String clientNameSnapshot;
   final double totalAmount;
-  final String clientSignaturePath;
-  final String userSignaturePath;
+  final String? clientSignaturePath;
+  final String? userSignaturePath;
   final String? companyPhotoPath;
   final String? fotoEvidenciaPath;
   final DateTime updatedAt;
@@ -21,6 +21,7 @@ class Remission extends Equatable {
   final List<DetailLine> details;
     //IMPORTANTEL: falta implementar la creacion de firma HMAC
   final String hmacSignature; //Signature HMAC
+  final bool isIntegrityValid;
 
   const Remission._({
     required this.id,
@@ -31,14 +32,15 @@ class Remission extends Equatable {
     required this.companyNameSnapshot,
     required this.clientNameSnapshot,
     required this.totalAmount,
-    required this.clientSignaturePath,
-    required this.userSignaturePath,
+    this.clientSignaturePath,
+    this.userSignaturePath,
     this.companyPhotoPath,
     this.fotoEvidenciaPath,
     required this.updatedAt,
     required this.isSynced,
     required this.details,
-    required this.hmacSignature
+    required this.hmacSignature,
+    this.isIntegrityValid = true,
   });
 //Factory Method Rich
   static Result<Remission> create({
@@ -49,14 +51,15 @@ class Remission extends Equatable {
     DateTime? creationDate,
     required String companyNameSnapshot,
     required String clientNameSnapshot,
-    required String clientSignaturePath,
-    required String userSignaturePath,
+    String? clientSignaturePath,
+    String? userSignaturePath,
     String? companyPhotoPath,
     String? fotoEvidenciaPath,
     DateTime? updatedAt,
     bool isSynced = false,
     required List<DetailLine> details,
     String hmacSignature = '',
+    bool isIntegrityValid = true
   }) {
 final effectiveId = id ?? const Uuid().v7();
 
@@ -69,12 +72,8 @@ final effectiveId = id ?? const Uuid().v7();
     if (clientNameSnapshot.trim().isEmpty) {
       return const Failure('El nombre del cliente es obligatorio.');
     }
-    if (clientSignaturePath.trim().isEmpty) {
-      return const Failure('La firma del cliente es obligatoria.');
-    }
-    if (userSignaturePath.trim().isEmpty) {
-      return const Failure('La firma del vendedor es obligatoria.');
-    }
+
+
     if (details.isEmpty) {
       return const Failure('La remisión debe tener al menos un detalle.');
     }
@@ -114,9 +113,35 @@ final effectiveId = id ?? const Uuid().v7();
       isSynced: isSynced,
       details: List.unmodifiable(details), // unmodifiable protected against external modifications
       hmacSignature: hmacSignature,
+      isIntegrityValid: isIntegrityValid,
     ));
   }
 
+
   @override
-  List<Object?> get props => [id, clientId, accountId, folio, creationDate, companyNameSnapshot, clientNameSnapshot, totalAmount, clientSignaturePath, userSignaturePath, companyPhotoPath, fotoEvidenciaPath, updatedAt, isSynced, details, hmacSignature];
+  List<Object?> get props => [id, clientId, accountId, folio, creationDate, companyNameSnapshot, clientNameSnapshot, totalAmount, clientSignaturePath, userSignaturePath, companyPhotoPath, fotoEvidenciaPath, updatedAt, isSynced, details, hmacSignature, isIntegrityValid];
+    
+  //HELPER
+  Remission withIntegrityStatus(bool isValid) {
+    if (isIntegrityValid == isValid) return this;
+    return Remission._(
+      id: id,
+      clientId: clientId,
+      accountId: accountId,
+      folio: folio,
+      creationDate: creationDate,
+      companyNameSnapshot: companyNameSnapshot,
+      clientNameSnapshot: clientNameSnapshot,
+      totalAmount: totalAmount,
+      clientSignaturePath: clientSignaturePath,
+      userSignaturePath: userSignaturePath,
+      companyPhotoPath: companyPhotoPath,
+      fotoEvidenciaPath: fotoEvidenciaPath,
+      updatedAt: updatedAt,
+      isSynced: isSynced,
+      details: details,
+      hmacSignature: hmacSignature,
+      isIntegrityValid: isValid,
+    );
+  }
 }

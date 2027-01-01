@@ -77,8 +77,8 @@ class Remissions extends Table {
   TextColumn get companyNameSnapshot => text()();
   TextColumn get clientNameSnapshot => text()(); // Snapshot protegido
   RealColumn get totalAmount => real()();
-  TextColumn get clientSignaturePath => text()();
-  TextColumn get userSignaturePath => text()();
+  TextColumn get clientSignaturePath => text().nullable()();
+  TextColumn get userSignaturePath => text().nullable()();
   TextColumn get companyPhotoPath => text().nullable()();
   TextColumn get fotoEvidenciaPath => text().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
