@@ -68,11 +68,15 @@ class CreateRemissionUseCase {
       );
     }
 
-    final cleanUserSig = userSignaturePath?.trim();
-    if (cleanUserSig == null || !_allowedImageExt.hasMatch(cleanUserSig)) {
-      return const Failure(
-        'La firma del vendedor es obligatoria y debe ser una imagen PNG o JPG.',
-      );
+    String? cleanUserSig;
+    if(userSignaturePath != null && userSignaturePath.isNotEmpty){
+      final trimmed = userSignaturePath.trim();
+      if(!_allowedImageExt.hasMatch(trimmed)){
+        return const Failure(
+          'La firma del vendedor debe de ser una imagen PNG y JPG.'
+        );
+      }
+      cleanUserSig = trimmed;
     }
 
     String? cleanEvidencePath;

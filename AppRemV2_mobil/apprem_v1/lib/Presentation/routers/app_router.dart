@@ -15,6 +15,7 @@ import 'package:apprem_v1/Presentation/blocs/session/session_bloc.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_event.dart';
 import 'package:apprem_v1/Presentation/blocs/session/session_state.dart';
 import 'package:apprem_v1/Presentation/pages/clients_page.dart';
+import 'package:apprem_v1/Presentation/pages/create_remission_page.dart';
 import 'package:apprem_v1/Presentation/pages/home_page.dart';
 import 'package:apprem_v1/Presentation/pages/pdf_preview_page.dart';
 import 'package:apprem_v1/Presentation/pages/products_page.dart';
@@ -110,11 +111,7 @@ class AppRouter {
                       create: (_) => di.sl<DeviceActionBloc>(),
                     ),
                   ],
-                  // TODO: Reemplazar por const CreateRemissionPage()
-                  child: const _PlaceholderPage(
-                    title: 'Crear Remisión',
-                    subtitle: 'Cliente, productos, foto de evidencia y firmas',
-                  ),
+                  child: const CreateRemissionPage(),
                 ),
               ),
             ],
@@ -346,33 +343,6 @@ class _MainShellScaffold extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-// =============================================================================
-// PLACEHOLDER TEMPORAL (Eliminar al terminar las pantallas reales)
-// =============================================================================
-
-class _PlaceholderPage extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _PlaceholderPage({
-    required this.title,
-    required this.subtitle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(subtitle, textAlign: TextAlign.center),
-        ),
-      ),
     );
   }
 }
